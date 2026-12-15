@@ -2,14 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <!-- 适配 iPhone 刘海屏、灵动岛与折叠屏安全区 -->
+  <!-- 适配 iPhone 刘海屏、灵动岛与 iPhone Duo 折叠屏安全区 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="信用卡管家" />
-  <meta name="theme-color" content="#F2F6F3" />
-  <!-- 内联 SVG 桌面图标（添加到 iPhone 主屏幕时显示精致绿底卡标） -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231E6B45'/%3E%3Crect x='30' y='52' width='120' height='76' rx='14' fill='none' stroke='%23FFFFFF' stroke-width='10'/%3E%3Cline x1='30' y1='80' x2='150' y2='80' stroke='%23FFFFFF' stroke-width='10'/%3E%3Crect x='46' y='98' width='28' height='12' rx='4' fill='%23D8EFE2'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#F4F6F5" />
+  <!-- iOS 主屏幕图标（指向仓库根目录的 icon.png） -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icon.png" />
   <title>信用卡管家</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-app: #F2F6F3;
+      --bg-app: #F4F6F5;
       --bg-segment: #E4ECE6;
       --tab-active-bg: #E3F1E8;
       --tab-active-text: #1B633F;
@@ -49,7 +50,6 @@
       overflow-x: hidden;
     }
 
-    /* 响应式容器：外屏窄屏全宽，内屏展开/平板最宽 1080px 居中 */
     .app-container {
       width: 100%;
       max-width: 1080px;
@@ -59,15 +59,13 @@
       flex-direction: column;
     }
 
-    /* 顶部安全区 + 毛玻璃导航 */
     .glass-nav {
-      background: rgba(242, 246, 243, 0.9);
+      background: rgba(244, 246, 245, 0.9);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       padding-top: calc(12px + env(safe-area-inset-top));
     }
 
-    /* 底部安全区 + 毛玻璃 4-Tab 栏 */
     .glass-tabbar {
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(18px);
@@ -76,7 +74,6 @@
       padding-bottom: calc(10px + env(safe-area-inset-bottom));
     }
 
-    /* 主内容区底部留白，避免被底部导航遮挡 */
     .main-content {
       padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
@@ -109,18 +106,17 @@
       }
     }
 
-    /* 大字版舒适字号阶梯（全部基于 rem，随 --font-scale 动态缩放） */
-    .fs-page-title { font-size: 1.75rem; line-height: 1.25; }   /* ~28px */
-    .fs-section    { font-size: 1.05rem; line-height: 1.35; }   /* ~17px */
-    .fs-card-title { font-size: 1.125rem; line-height: 1.35; }  /* ~18px */
-    .fs-body       { font-size: 1rem; line-height: 1.45; }      /* ~16px */
-    .fs-sub        { font-size: 0.9rem; line-height: 1.4; }     /* ~14.5px */
-    .fs-tag        { font-size: 0.85rem; line-height: 1.25; }   /* ~13.6px */
-    .fs-amount-lg  { font-size: 1.5rem; line-height: 1.2; }     /* ~24px */
-    .fs-amount     { font-size: 1.15rem; line-height: 1.25; }   /* ~18.5px */
-    .fs-tab        { font-size: 0.82rem; line-height: 1.2; }    /* ~13px */
+    /* 大字版舒适字号阶梯 */
+    .fs-page-title { font-size: 1.75rem; line-height: 1.25; }
+    .fs-section    { font-size: 1.05rem; line-height: 1.35; }
+    .fs-card-title { font-size: 1.125rem; line-height: 1.35; }
+    .fs-body       { font-size: 1rem; line-height: 1.45; }
+    .fs-sub        { font-size: 0.9rem; line-height: 1.4; }
+    .fs-tag        { font-size: 0.85rem; line-height: 1.25; }
+    .fs-amount-lg  { font-size: 1.5rem; line-height: 1.2; }
+    .fs-amount     { font-size: 1.15rem; line-height: 1.25; }
+    .fs-tab        { font-size: 0.82rem; line-height: 1.2; }
 
-    /* 保证手指触控舒适（最小 44px 高度） */
     .touch-target {
       min-height: 44px;
     }
@@ -132,19 +128,152 @@
       accent-color: #1B633F;
       height: 8px;
     }
+
+    /* 锁屏毛玻璃与密码错误抖动动画 */
+    .lock-overlay {
+      background: rgba(244, 246, 245, 0.94);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .keypad-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(20, 40, 28, 0.06);
+      box-shadow: 0 2px 8px rgba(16, 32, 22, 0.04);
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: #161C18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+    .keypad-btn:active {
+      transform: scale(0.92);
+      background: #E3F1E8;
+      color: #1B633F;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s cubic-bezier(.36,.07,.19,.97) both;
+    }
   </style>
 </head>
 <body>
 
-  <div class="app-container">
+  <!-- ===================================================================== -->
+  <!-- 全屏毛玻璃安全锁屏界面（解锁 / 首次设置密码 / 修改密码共用）               -->
+  <!-- ===================================================================== -->
+  <div id="lockScreen" class="fixed inset-0 z-[100] hidden lock-overlay flex-col items-center justify-between px-6 py-8 overflow-y-auto">
+    <!-- 顶部状态与标题 -->
+    <div class="w-full max-w-[360px] flex flex-col items-center text-center mt-4 sm:mt-8">
+      <div class="w-16 h-16 rounded-2xl bg-[#E3F1E8] text-[#1B633F] flex items-center justify-center shadow-xs mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="4" y="11" width="16" height="10" rx="2.5" />
+          <path stroke-linecap="round" d="M8 11V7.5a4 4 0 118 0V11" />
+        </svg>
+      </div>
+      <h2 id="lockTitle" class="text-[1.4rem] font-extrabold text-[#161C18] tracking-tight">信用卡管家 已锁定</h2>
+      <p id="lockSubtitle" class="fs-sub text-[#5C6860] mt-1.5">请输入 4 位数字密码或使用 Touch ID 解锁</p>
+
+      <!-- 4 位密码圆点指示器 -->
+      <div id="pinDotsContainer" class="flex items-center justify-center gap-5 mt-7 mb-2">
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#1B633F] transition-all duration-150"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#1B633F] transition-all duration-150"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#1B633F] transition-all duration-150"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#1B633F] transition-all duration-150"></span>
+      </div>
+
+      <!-- 错误或环境提示 -->
+      <p id="lockFeedback" class="fs-tag text-rose-600 font-medium min-h-[22px] mt-1"></p>
+
+      <!-- 首次设置模式下的 Touch ID 勾选框 -->
+      <label id="setupTouchIdWrap" class="hidden items-center gap-2.5 mt-2 px-4 py-2.5 rounded-2xl bg-white/80 border border-black/5 cursor-pointer">
+        <input type="checkbox" id="setupTouchIdCheckbox" checked class="w-5 h-5 accent-[#1B633F] rounded" />
+        <span class="fs-sub font-semibold text-[#161C18]">同时开启 Touch ID 指纹解锁</span>
+      </label>
+    </div>
+
+    <!-- iOS 圆形大号数字键盘 -->
+    <div class="w-full max-w-[280px] my-4">
+      <div class="grid grid-cols-3 gap-x-6 gap-y-4 justify-items-center">
+        <button onclick="handlePinDigit('1')" class="keypad-btn">1</button>
+        <button onclick="handlePinDigit('2')" class="keypad-btn">2</button>
+        <button onclick="handlePinDigit('3')" class="keypad-btn">3</button>
+        <button onclick="handlePinDigit('4')" class="keypad-btn">4</button>
+        <button onclick="handlePinDigit('5')" class="keypad-btn">5</button>
+        <button onclick="handlePinDigit('6')" class="keypad-btn">6</button>
+        <button onclick="handlePinDigit('7')" class="keypad-btn">7</button>
+        <button onclick="handlePinDigit('8')" class="keypad-btn">8</button>
+        <button onclick="handlePinDigit('9')" class="keypad-btn">9</button>
+
+        <!-- 左下角：Touch ID 图标（解锁模式）或 取消/稍后再说（设置模式） -->
+        <button id="keypadLeftBtn" onclick="handleKeypadLeft()" class="w-[74px] h-[74px] rounded-full flex items-center justify-center text-[#1B633F] font-semibold fs-sub active:scale-90 transition">
+          <!-- 动态填充 -->
+        </button>
+
+        <button onclick="handlePinDigit('0')" class="keypad-btn">0</button>
+
+        <!-- 右下角：退格删除 -->
+        <button onclick="handlePinBackspace()" aria-label="删除" class="w-[74px] h-[74px] rounded-full flex items-center justify-center text-[#47544C] active:scale-90 transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部操作区：Touch ID 醒目按钮 / 稍后再说 -->
+    <div class="w-full max-w-[320px] flex flex-col items-center gap-2.5 pb-2">
+      <button id="lockTouchIdActionBtn" onclick="verifyTouchID()" class="hidden w-full touch-target py-3 px-5 rounded-2xl bg-[#1B633F] text-white fs-body font-semibold shadow-sm items-center justify-center gap-2 active:scale-95 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
+        </svg>
+        <span>使用 Touch ID 解锁</span>
+      </button>
+
+      <button id="lockSecondaryBtn" onclick="handleLockSecondaryAction()" class="hidden touch-target px-5 py-2 rounded-xl fs-sub font-semibold text-[#5C6860] hover:text-[#161C18]">
+        稍后再说
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 主应用容器                                                              -->
+  <!-- ===================================================================== -->
+  <div id="mainAppWrapper" class="app-container">
     <!-- 顶部导航栏 -->
     <header class="sticky top-0 z-30 glass-nav px-4 sm:px-6 pb-3 flex items-center justify-between gap-2">
-      <button onclick="openAddCardModal()" title="新增卡片"
-        class="w-11 h-11 rounded-full bg-white border border-black/5 flex items-center justify-center text-[#161C18] shadow-xs active:scale-95 transition shrink-0">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-        </svg>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openAddCardModal()" title="新增卡片"
+          class="w-11 h-11 rounded-full bg-white border border-black/5 flex items-center justify-center text-[#161C18] shadow-xs active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </button>
+
+        <!-- 手动锁屏快捷按钮 -->
+        <button onclick="lockAppNow()" id="headerLockBtn" title="立即锁定"
+          class="w-11 h-11 rounded-full bg-white border border-black/5 flex items-center justify-center text-[#1B633F] shadow-xs active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <rect x="4.5" y="11" width="15" height="9.5" rx="2.5" />
+            <path stroke-linecap="round" d="M8.5 11V7.5a3.5 3.5 0 117 0V11" />
+          </svg>
+        </button>
+      </div>
 
       <div class="text-center min-w-0">
         <h1 class="text-[1.125rem] font-bold tracking-tight text-[#161C18] truncate">信用卡管家</h1>
@@ -158,22 +287,19 @@
           <span id="fontSizeLabel" class="text-[0.8rem] text-[#525D56]">大字</span>
         </button>
 
-        <!-- 更多操作与备份 -->
-        <button onclick="openMoreMenu()" title="数据备份与提醒"
+        <!-- 设置、安全锁与备份（齿轮图标） -->
+        <button onclick="openMoreMenu()" title="设置与安全锁"
           class="w-11 h-11 rounded-full bg-white border border-black/5 flex items-center justify-center text-[#161C18] shadow-xs active:scale-95 transition">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <circle cx="5" cy="12" r="2" />
-            <circle cx="12" cy="12" r="2" />
-            <circle cx="19" cy="12" r="2" />
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
       </div>
     </header>
 
     <!-- 主内容滚动区 -->
-    <main id="appMain" class="flex-1 px-4 sm:px-6 pt-1 main-content">
-      <!-- 动态渲染 4 个 Tab -->
-    </main>
+    <main id="appMain" class="flex-1 px-4 sm:px-6 pt-1 main-content"></main>
 
     <!-- 底部固定 4-Tab 导航栏 -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 glass-tabbar px-3 pt-2">
@@ -217,7 +343,7 @@
     </nav>
   </div>
 
-  <!-- 弹窗 1：编辑 / 新增卡片（外屏底部抽屉，内屏大号居中弹窗） -->
+  <!-- 弹窗 1：编辑 / 新增卡片 -->
   <div id="cardModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-[540px] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
@@ -308,7 +434,7 @@
         </div>
         <button onclick="closeModal('partialModal')" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-2xl shrink-0">&times;</button>
       </div>
-      <p id="partialTip" class="fs-sub text-[#525D56] bg-[#F2F6F3] p-3.5 rounded-2xl leading-relaxed"></p>
+      <p id="partialTip" class="fs-sub text-[#525D56] bg-[#F4F6F5] p-3.5 rounded-2xl leading-relaxed"></p>
       <div class="space-y-3">
         <div class="flex justify-between items-baseline">
           <span class="fs-sub text-[#525D56] font-medium">已核销金额</span>
@@ -332,43 +458,93 @@
     </div>
   </div>
 
-  <!-- 弹窗 3：右上角「...」数据备份与日历提醒菜单 -->
+  <!-- 弹窗 3：设置弹窗（安全与锁屏 + 数据备份 + 日历提醒） -->
   <div id="moreModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-[520px] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="fs-card-title font-bold text-[#161C18]">数据备份与日历提醒</h3>
+    <div class="bg-white w-full sm:max-w-[540px] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="fs-card-title font-bold text-[#161C18]">设置、安全锁与备份</h3>
         <button onclick="closeModal('moreModal')" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-2xl">&times;</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <button onclick="downloadICS()" class="touch-target flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[#E3F1E8] text-[#1B633F] fs-sub font-semibold active:scale-95 transition">
-          <span>⏰</span> 导出日历 (.ics)
-        </button>
-        <button onclick="exportBackupJSON()" class="touch-target flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-slate-100 text-[#161C18] fs-sub font-semibold active:scale-95 transition">
-          <span>📋</span> 复制 JSON 备份
-        </button>
-      </div>
+      <div class="overflow-y-auto py-4 space-y-5 flex-1">
+        <!-- 区块 A：安全与锁屏 -->
+        <section class="bg-[#F4F6F5] rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🔐</span>
+              <h4 class="fs-body font-bold text-[#161C18]">安全与锁屏</h4>
+            </div>
+            <span id="securityStatusBadge" class="fs-tag font-semibold px-2.5 py-0.5 rounded-full"></span>
+          </div>
 
-      <div class="space-y-2.5">
-        <label class="block fs-sub font-semibold text-[#525D56]">导入 / 夫妻双机同步 JSON</label>
-        <textarea id="backupJsonBox" rows="4" placeholder="点击上方“复制 JSON 备份”生成数据，或粘贴另一台手机发来的 JSON 到此处后点击导入..."
-          class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B633F]/30"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <button onclick="confirmResetData()" id="resetDataBtn" class="touch-target px-4 py-2 rounded-2xl fs-sub font-semibold text-rose-600 bg-rose-50">重置默认数据</button>
-          <button onclick="importBackupJSON()" class="touch-target px-5 py-2 rounded-2xl fs-sub font-semibold text-white bg-[#1B633F]">导入恢复</button>
-        </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="togglePinLockFromSettings()" id="togglePinBtn"
+              class="touch-target px-3 py-2.5 rounded-xl bg-white border border-black/5 fs-sub font-semibold text-[#161C18] active:scale-95 transition">
+              开启密码锁
+            </button>
+            <button onclick="startChangePinFlow()" id="changePinBtn"
+              class="touch-target px-3 py-2.5 rounded-xl bg-white border border-black/5 fs-sub font-semibold text-[#161C18] active:scale-95 transition">
+              修改 4 位密码
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 bg-white rounded-xl p-3 border border-black/5">
+            <div class="min-w-0">
+              <div class="fs-sub font-bold text-[#161C18]">Touch ID 指纹解锁</div>
+              <div id="touchIdStatusText" class="fs-tag text-[#6D7A72] mt-0.5">未绑定</div>
+            </div>
+            <button onclick="handleTouchIdSettingBtn()" id="bindTouchIdBtn"
+              class="touch-target shrink-0 px-3.5 py-2 rounded-xl bg-[#E3F1E8] text-[#1B633F] fs-tag font-bold active:scale-95 transition">
+              绑定 / 启用
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 bg-white rounded-xl p-3 border border-black/5">
+            <label for="autoLockSelect" class="fs-sub font-semibold text-[#161C18]">切出自动锁定</label>
+            <select id="autoLockSelect" onchange="updateAutoLockDelay(this.value)"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-[#F4F6F5] fs-sub font-semibold text-[#161C18]">
+              <option value="0">切出即锁</option>
+              <option value="60">离开 1 分钟后</option>
+              <option value="300">离开 5 分钟后</option>
+              <option value="-1">仅手动锁定</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- 区块 B：日历提醒与双机 JSON 备份 -->
+        <section class="space-y-3">
+          <h4 class="fs-body font-bold text-[#161C18] px-1">日历提醒与数据同步</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="downloadICS()" class="touch-target flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[#E3F1E8] text-[#1B633F] fs-sub font-semibold active:scale-95 transition">
+              <span>⏰</span> 导出日历 (.ics)
+            </button>
+            <button onclick="exportBackupJSON()" class="touch-target flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-slate-100 text-[#161C18] fs-sub font-semibold active:scale-95 transition">
+              <span>📋</span> 复制 JSON 备份
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="block fs-sub font-semibold text-[#525D56]">导入 / 夫妻双机同步 JSON</label>
+            <textarea id="backupJsonBox" rows="3" placeholder="点击上方“复制 JSON 备份”生成数据，或粘贴另一台手机发来的 JSON 到此处后点击导入..."
+              class="w-full p-3.5 rounded-2xl border border-slate-200 text-sm font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B633F]/30"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="confirmResetData()" id="resetDataBtn" class="touch-target px-4 py-2 rounded-2xl fs-sub font-semibold text-rose-600 bg-rose-50">重置默认数据</button>
+              <button onclick="importBackupJSON()" class="touch-target px-5 py-2 rounded-2xl fs-sub font-semibold text-white bg-[#1B633F]">导入恢复</button>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>
 
   <!-- 轻量 Toast 提示 -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
-    <div id="toastText" class="bg-[#161C18]/92 text-white fs-sub font-medium px-5 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastText" class="bg-[#161C18]/92 text-white fs-sub font-medium px-5 py-2.5 rounded-full shadow-lg max-w-[90vw] text-center"></div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. 预置 15 张美卡完整数据（2026-2027 最新条款）
+    // 1. 预置夫妻 15 张美卡完整数据（2026-2027 最新条款）
     // =========================================================================
     const INITIAL_CARDS = [
       // 我的 11 张卡（绿标）
@@ -378,10 +554,10 @@
       { id: 'me-ua', owner: 'me', bank: 'Chase', name: 'Chase United Explorer', last4: '', fee: 150, renewMonth: '待确认', multipliers: ['UA/餐饮/酒店 2x', '其他 1x'], note: '含 2 张 Club 贵宾厅券与酒店/租车/网约车报销' },
       { id: 'me-hyatt', owner: 'me', bank: 'Chase', name: 'Chase World of Hyatt', last4: '', fee: 95, renewMonth: '待确认', multipliers: ['Hyatt 4x', '餐饮/机票/健身 2x', '其他 1x'], note: '周年送 Cat 1-4 免房券' },
       { id: 'me-ihg', owner: 'me', bank: 'Chase', name: 'Chase IHG One Rewards Premier', last4: '', fee: 150, renewMonth: '待确认', multipliers: ['IHG 10x', '旅行/加油/餐饮 5x', '其他 3x'], note: '含 50k 免房券、$100 航司满减与餐饮/UA 额度' },
-      { id: 'me-freedom', owner: 'me', bank: 'Chase', name: 'Chase Freedom', last4: '', fee: 0, renewMonth: '无', multipliers: ['季度轮换 5x', '其他 1x'], note: '记得每季度激活 5% 返现类别' },
       { id: 'me-ink', owner: 'me', bank: 'Chase', name: 'Chase Ink Business Unlimited', last4: '', fee: 0, renewMonth: '无', multipliers: ['全部消费 1.5x'], note: '无年费商业卡，每月享 $20 Instacart' },
+      { id: 'me-freedom', owner: 'me', bank: 'Chase', name: 'Chase Freedom', last4: '', fee: 0, renewMonth: '无', multipliers: ['季度轮换 5x', '其他 1x'], note: '记得每季度激活 5% 返现类别' },
       { id: 'me-aspire', owner: 'me', bank: 'American Express', name: 'Amex Hilton Honors Aspire', last4: '', fee: 550, renewMonth: '待确认', multipliers: ['Hilton 14x', '机票/租车/餐饮 7x', '其他 3x'], note: '钻石会籍、不限等级免房券、$400 Resort、$200 航司' },
-      { id: 'me-bonvoy', owner: 'me', bank: 'American Express', name: 'Amex Marriott Bonvoy', last4: '', fee: 95, renewMonth: '待确认', multipliers: ['万豪 6x', '其他 2x'], note: '原 SPG/Amex Bonvoy，周年送 35k 免房券' },
+      { id: 'me-bonvoy', owner: 'me', bank: 'American Express', name: 'Amex Marriott Bonvoy', last4: '', fee: 95, renewMonth: '待确认', multipliers: ['万豪 6x', '其他 2x'], note: '周年送 35k 免房券' },
       { id: 'me-hilton0', owner: 'me', bank: 'American Express', name: 'Amex Hilton Honors (无年费版)', last4: '', fee: 0, renewMonth: '无', multipliers: ['Hilton 7x', '超市/餐饮/加油 5x', '其他 3x'], note: '无年费抽屉卡' },
 
       // 太太的 4 张卡（黄标）
@@ -488,23 +664,15 @@
         ]
       },
       {
-        id: 'aircanada', label: '加航 Air Canada', icon: '🍁',
+        id: 'aircanada', label: '加航 / UA', icon: '🍁',
         recs: [
           { cardId: 'me-aeroplan', rate: '加航 3x + $50/半年报销', reason: '每半年先刷各自 Aeroplan 触发 $50 加航报销，享首件免费托运与 25K 权益。' },
-          { cardId: 'me-csr', rate: '机票 4x UR', reason: '超出 $50 报销额度的大额加航机票，用 CSR 拿 4x UR 与更强延误险。' },
-          { cardId: 'wife-aeroplan', rate: '加航 3x + $50/半年报销', reason: '别忘了太太的 Aeroplan 每半年也有独立 $50 加航报销额度。' }
+          { cardId: 'me-ua', rate: 'UA 2x + 免费托运', reason: '乘美联航刷 United Explorer 享首件免费托运、优先登机及里程票扩容。' },
+          { cardId: 'me-csr', rate: '机票 4x UR', reason: '超出报销额度的大额机票，用 CSR 拿 4x UR 与更强延误险。' }
         ]
       },
       {
-        id: 'travel', label: '旅行 / 租车', icon: '🚗',
-        recs: [
-          { cardId: 'me-csr', rate: 'Chase Travel 8x / Primary车险', reason: '租车首选 CSR 自带 Primary 主车险；Chase Travel 预订享 8x UR。' },
-          { cardId: 'me-ritz', rate: '租车 3x + Primary车险', reason: 'Ritz-Carlton 同样自带 Primary 主租车险，且 3x 万豪积分。' },
-          { cardId: 'me-aspire', rate: '租车 7x Hilton', reason: '若不需要信用卡主车险，指定租车行刷 Aspire 可拿 7x 希尔顿积分。' }
-        ]
-      },
-      {
-        id: 'other', label: '日常无类别消费', icon: '🛍️',
+        id: 'other', label: '日常万能消费', icon: '🛍️',
         recs: [
           { cardId: 'me-ink', rate: '全部消费 1.5x UR', reason: '1.5x UR 可转点 Hyatt/加航，综合价值约 3%，是日常杂项消费一卡流首选。' },
           { cardId: 'me-ritz', rate: '其他消费 2x 万豪', reason: '每美元稳定 2x 万豪积分，无类别消费回报约 1.6%。' },
@@ -529,26 +697,42 @@
     ];
 
     // =========================================================================
-    // 4. 应用状态与持久化 (localStorage)
+    // 4. 应用状态、安全配置与持久化 (localStorage)
     // =========================================================================
     const STORAGE_KEY = 'cc_manager_duo_v2';
+    const SECURITY_KEY = 'cc_manager_security_v1';
 
     let state = {
       activeTab: 'cards',
       ownerFilter: 'all',
       benefitCycleFilter: 'all',
       activeScenario: 'dining',
-      fontSizeMode: 'large', // 默认大字舒适版
+      fontSizeMode: 'large',
       cards: JSON.parse(JSON.stringify(INITIAL_CARDS)),
       benefits: JSON.parse(JSON.stringify(INITIAL_BENEFITS))
+    };
+
+    let security = {
+      enabled: false,
+      pinHash: '',
+      touchIdEnabled: false,
+      credentialId: '',
+      autoLockDelay: 0, // 0=切出即锁, 60=1分钟, 300=5分钟, -1=仅手动
+      dismissedSetup: false
     };
 
     let activePartialBenefitId = null;
     let resetConfirmPending = false;
 
-    function loadState() {
+    // 锁屏交互临时状态
+    let lockMode = 'unlock'; // 'unlock' | 'setup-1' | 'setup-2' | 'change-1' | 'change-2'
+    let pinBuffer = '';
+    let tempFirstPin = '';
+    let isAppLocked = false;
+    let lastHiddenAt = 0;
+
+    function loadAllData() {
       try {
-        // 兼容旧版 localStorage 数据迁移
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cc_manager_min_app_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -557,20 +741,494 @@
             if (!state.fontSizeMode) state.fontSizeMode = 'large';
           }
         }
+        const secRaw = localStorage.getItem(SECURITY_KEY);
+        if (secRaw) {
+          security = { ...security, ...JSON.parse(secRaw) };
+        }
       } catch (e) {
-        console.error('Load state error:', e);
+        console.error('Load data error:', e);
       }
     }
 
     function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function saveSecurity() {
+      try { localStorage.setItem(SECURITY_KEY, JSON.stringify(security)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. 安全锁核心逻辑（SHA-256 PIN 哈希 + WebAuthn Touch ID）
+    // =========================================================================
+    async function hashPin(pin) {
+      const text = 'cc_mgr_salt_2026_' + pin;
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = new TextEncoder().encode(text);
+          const digest = await crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {}
+      }
+      // 非安全上下文兜底哈希（保证任何环境不报错）
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    // ArrayBuffer <-> Base64URL 编解码（用于保存 WebAuthn rawId）
+    function bufferToBase64Url(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let str = '';
+      for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
+      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBuffer(base64url) {
+      const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = '='.repeat((4 - (base64.length % 4)) % 4);
+      const bin = atob(base64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    // 检测当前环境是否支持 WebAuthn Platform Authenticator (Touch ID)
+    function checkWebAuthnEnv() {
+      const inIframe = window.self !== window.top;
+      const isHttps = window.isSecureContext && (location.protocol === 'https:' || location.hostname === 'localhost');
+      const hasApi = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+      if (inIframe || !isHttps || !hasApi) {
+        return {
+          ok: false,
+          reason: 'Touch ID 需部署到 GitHub Pages (HTTPS) 后在手机 Safari 中启用，当前请使用数字密码'
+        };
+      }
+      return { ok: true };
+    }
+
+    // 注册绑定本机 Touch ID
+    async function registerTouchID() {
+      const env = checkWebAuthnEnv();
+      if (!env.ok) {
+        showToast(env.reason);
+        setLockFeedback(env.reason);
+        return false;
+      }
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const userId = new Uint8Array(16);
+        crypto.getRandomValues(userId);
+
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: '信用卡管家' },
+            user: {
+              id: userId,
+              name: 'card-manager-owner',
+              displayName: '信用卡管家用户'
+            },
+            pubKeyCredParams: [
+              { type: 'public-key', alg: -7 },   // ES256 (Apple Touch ID)
+              { type: 'public-key', alg: -257 }  // RS256
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required'
+            },
+            timeout: 60000
+          }
+        });
+
+        if (cred && cred.rawId) {
+          security.credentialId = bufferToBase64Url(cred.rawId);
+          security.touchIdEnabled = true;
+          saveSecurity();
+          updateSecuritySettingsUI();
+          showToast('Touch ID 绑定成功！');
+          return true;
+        }
       } catch (e) {
-        console.error('Save state error:', e);
+        console.warn('WebAuthn register failed:', e);
+        const msg = e.name === 'NotAllowedError'
+          ? '已取消 Touch ID 验证，您仍可使用数字密码'
+          : 'Touch ID 需部署到 GitHub Pages (HTTPS) 后在手机 Safari 中启用，当前请使用数字密码';
+        showToast(msg);
+        setLockFeedback(msg);
+      }
+      return false;
+    }
+
+    // 唤起 Touch ID 解锁验证
+    async function verifyTouchID() {
+      if (!security.touchIdEnabled || !security.credentialId) {
+        showToast('尚未绑定 Touch ID，请先在设置中绑定');
+        return false;
+      }
+      const env = checkWebAuthnEnv();
+      if (!env.ok) {
+        setLockFeedback(env.reason);
+        showToast(env.reason);
+        return false;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{
+              type: 'public-key',
+              id: base64UrlToBuffer(security.credentialId),
+              transports: ['internal']
+            }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
+        if (assertion) {
+          unlockAppSuccess('Touch ID 验证通过');
+          return true;
+        }
+      } catch (e) {
+        console.warn('WebAuthn verify failed:', e);
+        if (e.name === 'NotAllowedError') {
+          setLockFeedback('Touch ID 已取消，请输入 4 位数字密码');
+        } else {
+          setLockFeedback('Touch ID 不可用，请使用 4 位数字密码解锁');
+        }
+      }
+      return false;
+    }
+
+    // 显示锁屏界面（支持解锁 / 首次设置 / 修改密码）
+    function showLockScreen(mode = 'unlock', autoTriggerTouchId = true) {
+      lockMode = mode;
+      pinBuffer = '';
+      if (mode === 'setup-1' || mode === 'change-1') tempFirstPin = '';
+
+      isAppLocked = true;
+      const screen = document.getElementById('lockScreen');
+      screen.classList.remove('hidden');
+      screen.classList.add('flex');
+
+      updateLockScreenUI();
+
+      // 解锁模式下若已开启 Touch ID，尝试自动唤起指纹验证
+      if (mode === 'unlock' && autoTriggerTouchId && security.touchIdEnabled && security.credentialId) {
+        const env = checkWebAuthnEnv();
+        if (env.ok) {
+          setTimeout(() => {
+            if (isAppLocked && lockMode === 'unlock') verifyTouchID();
+          }, 350);
+        }
       }
     }
 
-    // 应用字号缩放
+    function hideLockScreen() {
+      isAppLocked = false;
+      pinBuffer = '';
+      const screen = document.getElementById('lockScreen');
+      screen.classList.add('hidden');
+      screen.classList.remove('flex');
+    }
+
+    function unlockAppSuccess(msg) {
+      hideLockScreen();
+      if (msg) showToast(msg);
+    }
+
+    function updateLockScreenUI() {
+      const titleEl = document.getElementById('lockTitle');
+      const subEl = document.getElementById('lockSubtitle');
+      const setupTouchWrap = document.getElementById('setupTouchIdWrap');
+      const touchActionBtn = document.getElementById('lockTouchIdActionBtn');
+      const secondaryBtn = document.getElementById('lockSecondaryBtn');
+      const leftBtn = document.getElementById('keypadLeftBtn');
+
+      setLockFeedback('');
+      renderPinDots();
+
+      if (lockMode === 'unlock') {
+        titleEl.textContent = '信用卡管家 已锁定';
+        subEl.textContent = security.touchIdEnabled
+          ? '请输入 4 位数字密码或使用 Touch ID 解锁'
+          : '请输入 4 位数字密码解锁';
+        setupTouchWrap.classList.add('hidden');
+        setupTouchWrap.classList.remove('flex');
+        secondaryBtn.classList.add('hidden');
+
+        if (security.touchIdEnabled && security.credentialId) {
+          touchActionBtn.classList.remove('hidden');
+          touchActionBtn.classList.add('flex');
+          leftBtn.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" /></svg>`;
+        } else {
+          touchActionBtn.classList.add('hidden');
+          touchActionBtn.classList.remove('flex');
+          leftBtn.innerHTML = '';
+        }
+      } else if (lockMode === 'setup-1') {
+        titleEl.textContent = '设置 4 位解锁密码';
+        subEl.textContent = '保护您的家庭信用卡与福利隐私（本地加密保存）';
+        setupTouchWrap.classList.remove('hidden');
+        setupTouchWrap.classList.add('flex');
+        touchActionBtn.classList.add('hidden');
+        touchActionBtn.classList.remove('flex');
+        secondaryBtn.textContent = '稍后再说';
+        secondaryBtn.classList.remove('hidden');
+        leftBtn.innerHTML = '';
+      } else if (lockMode === 'setup-2') {
+        titleEl.textContent = '再次输入确认密码';
+        subEl.textContent = '请再次输入相同的 4 位数字密码';
+        setupTouchWrap.classList.remove('hidden');
+        setupTouchWrap.classList.add('flex');
+        touchActionBtn.classList.add('hidden');
+        touchActionBtn.classList.remove('flex');
+        secondaryBtn.textContent = '重新输入';
+        secondaryBtn.classList.remove('hidden');
+        leftBtn.innerHTML = '';
+      } else if (lockMode === 'change-1') {
+        titleEl.textContent = '设置新的 4 位密码';
+        subEl.textContent = '请输入新的 4 位数字密码';
+        setupTouchWrap.classList.add('hidden');
+        setupTouchWrap.classList.remove('flex');
+        touchActionBtn.classList.add('hidden');
+        touchActionBtn.classList.remove('flex');
+        secondaryBtn.textContent = '取消修改';
+        secondaryBtn.classList.remove('hidden');
+        leftBtn.innerHTML = '';
+      } else if (lockMode === 'change-2') {
+        titleEl.textContent = '确认新的 4 位密码';
+        subEl.textContent = '请再次输入新密码以确认';
+        setupTouchWrap.classList.add('hidden');
+        setupTouchWrap.classList.remove('flex');
+        touchActionBtn.classList.add('hidden');
+        touchActionBtn.classList.remove('flex');
+        secondaryBtn.textContent = '取消修改';
+        secondaryBtn.classList.remove('hidden');
+        leftBtn.innerHTML = '';
+      }
+    }
+
+    function renderPinDots() {
+      const dots = document.querySelectorAll('#pinDotsContainer .pin-dot');
+      dots.forEach((dot, idx) => {
+        if (idx < pinBuffer.length) {
+          dot.classList.add('bg-[#1B633F]', 'scale-110');
+        } else {
+          dot.classList.remove('bg-[#1B633F]', 'scale-110');
+        }
+      });
+    }
+
+    function setLockFeedback(msg) {
+      document.getElementById('lockFeedback').textContent = msg || '';
+    }
+
+    function triggerPinError(msg) {
+      setLockFeedback(msg);
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      const container = document.getElementById('pinDotsContainer');
+      container.classList.remove('animate-shake');
+      void container.offsetWidth;
+      container.classList.add('animate-shake');
+      setTimeout(() => {
+        pinBuffer = '';
+        renderPinDots();
+      }, 360);
+    }
+
+    async function handlePinDigit(digit) {
+      if (pinBuffer.length >= 4) return;
+      if (navigator.vibrate) navigator.vibrate(15);
+      pinBuffer += digit;
+      renderPinDots();
+      setLockFeedback('');
+
+      if (pinBuffer.length === 4) {
+        const entered = pinBuffer;
+        setTimeout(() => processCompletedPin(entered), 120);
+      }
+    }
+
+    function handlePinBackspace() {
+      if (pinBuffer.length > 0) {
+        pinBuffer = pinBuffer.slice(0, -1);
+        renderPinDots();
+      }
+    }
+
+    function handleKeypadLeft() {
+      if (lockMode === 'unlock' && security.touchIdEnabled) {
+        verifyTouchID();
+      }
+    }
+
+    function handleLockSecondaryAction() {
+      if (lockMode === 'setup-1') {
+        security.dismissedSetup = true;
+        saveSecurity();
+        hideLockScreen();
+        showToast('可随时在右上角齿轮设置中开启密码锁');
+      } else if (lockMode === 'setup-2') {
+        lockMode = 'setup-1';
+        pinBuffer = '';
+        tempFirstPin = '';
+        updateLockScreenUI();
+      } else if (lockMode === 'change-1' || lockMode === 'change-2') {
+        hideLockScreen();
+      }
+    }
+
+    async function processCompletedPin(entered) {
+      if (lockMode === 'unlock') {
+        const hashed = await hashPin(entered);
+        if (hashed === security.pinHash) {
+          unlockAppSuccess('密码解锁成功');
+        } else {
+          triggerPinError('密码不正确，请重试');
+        }
+      } else if (lockMode === 'setup-1') {
+        tempFirstPin = entered;
+        lockMode = 'setup-2';
+        pinBuffer = '';
+        updateLockScreenUI();
+      } else if (lockMode === 'setup-2') {
+        if (entered !== tempFirstPin) {
+          triggerPinError('两次输入的密码不一致，请重新确认');
+          return;
+        }
+        security.pinHash = await hashPin(entered);
+        security.enabled = true;
+        security.dismissedSetup = true;
+        saveSecurity();
+
+        const wantTouchId = document.getElementById('setupTouchIdCheckbox').checked;
+        if (wantTouchId) {
+          await registerTouchID();
+        }
+        hideLockScreen();
+        showToast('密码锁已开启！');
+      } else if (lockMode === 'change-1') {
+        tempFirstPin = entered;
+        lockMode = 'change-2';
+        pinBuffer = '';
+        updateLockScreenUI();
+      } else if (lockMode === 'change-2') {
+        if (entered !== tempFirstPin) {
+          triggerPinError('两次输入的新密码不一致');
+          return;
+        }
+        security.pinHash = await hashPin(entered);
+        security.enabled = true;
+        saveSecurity();
+        hideLockScreen();
+        updateSecuritySettingsUI();
+        showToast('4 位密码修改成功');
+      }
+    }
+
+    // 顶部小锁按钮：立即锁定
+    function lockAppNow() {
+      if (!security.enabled || !security.pinHash) {
+        showLockScreen('setup-1', false);
+      } else {
+        showLockScreen('unlock', true);
+      }
+    }
+
+    // 监听页面切出与返回，自动重新上锁
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        lastHiddenAt = Date.now();
+      } else {
+        if (security.enabled && security.pinHash && !isAppLocked && security.autoLockDelay >= 0) {
+          const elapsedSec = (Date.now() - lastHiddenAt) / 1000;
+          if (lastHiddenAt > 0 && elapsedSec >= security.autoLockDelay) {
+            showLockScreen('unlock', true);
+          }
+        }
+      }
+    });
+
+    // 设置弹窗中的安全区块操作
+    function updateSecuritySettingsUI() {
+      const badge = document.getElementById('securityStatusBadge');
+      const toggleBtn = document.getElementById('togglePinBtn');
+      const changeBtn = document.getElementById('changePinBtn');
+      const touchText = document.getElementById('touchIdStatusText');
+      const touchBtn = document.getElementById('bindTouchIdBtn');
+      const delaySel = document.getElementById('autoLockSelect');
+
+      if (!badge) return;
+
+      if (security.enabled && security.pinHash) {
+        badge.textContent = '已开启';
+        badge.className = 'fs-tag font-semibold px-2.5 py-0.5 rounded-full bg-[#D5EDE0] text-[#165B38]';
+        toggleBtn.textContent = '关闭密码锁';
+        changeBtn.disabled = false;
+        changeBtn.classList.remove('opacity-40');
+      } else {
+        badge.textContent = '未开启';
+        badge.className = 'fs-tag font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        toggleBtn.textContent = '开启密码锁';
+        changeBtn.disabled = true;
+        changeBtn.classList.add('opacity-40');
+      }
+
+      if (security.touchIdEnabled && security.credentialId) {
+        touchText.textContent = '已绑定本机 Touch ID';
+        touchBtn.textContent = '重新绑定';
+      } else {
+        touchText.textContent = '未绑定（需在 HTTPS Safari 中启用）';
+        touchBtn.textContent = '绑定 / 启用';
+      }
+
+      delaySel.value = String(security.autoLockDelay);
+    }
+
+    function togglePinLockFromSettings() {
+      if (security.enabled && security.pinHash) {
+        security.enabled = false;
+        saveSecurity();
+        updateSecuritySettingsUI();
+        showToast('已关闭密码锁');
+      } else {
+        closeModal('moreModal');
+        showLockScreen('setup-1', false);
+      }
+    }
+
+    function startChangePinFlow() {
+      if (!security.enabled) return;
+      closeModal('moreModal');
+      showLockScreen('change-1', false);
+    }
+
+    async function handleTouchIdSettingBtn() {
+      if (!security.enabled || !security.pinHash) {
+        showToast('请先开启 4 位密码锁后再绑定 Touch ID');
+        return;
+      }
+      await registerTouchID();
+    }
+
+    function updateAutoLockDelay(val) {
+      security.autoLockDelay = Number(val);
+      saveSecurity();
+      showToast('自动锁定设置已保存');
+    }
+
+    // =========================================================================
+    // 6. 字号缩放与 4-Tab 导航渲染
+    // =========================================================================
     function applyFontSize() {
       const mode = FONT_MODES.find(m => m.key === state.fontSizeMode) || FONT_MODES[1];
       document.documentElement.style.setProperty('--font-scale', mode.scale);
@@ -587,9 +1245,6 @@
       showToast(`已切换为「${next.label}」字号`);
     }
 
-    // =========================================================================
-    // 5. 导航与渲染入口
-    // =========================================================================
     function switchTab(tab) {
       state.activeTab = tab;
       saveState();
@@ -622,23 +1277,16 @@
       }
 
       const main = document.getElementById('appMain');
-      if (state.activeTab === 'cards') {
-        main.innerHTML = renderCardsTab();
-      } else if (state.activeTab === 'fees') {
-        main.innerHTML = renderFeesTab();
-      } else if (state.activeTab === 'benefits') {
-        main.innerHTML = renderBenefitsTab();
-      } else if (state.activeTab === 'recommend') {
-        main.innerHTML = renderRecommendTab();
-      }
+      if (state.activeTab === 'cards') main.innerHTML = renderCardsTab();
+      else if (state.activeTab === 'fees') main.innerHTML = renderFeesTab();
+      else if (state.activeTab === 'benefits') main.innerHTML = renderBenefitsTab();
+      else if (state.activeTab === 'recommend') main.innerHTML = renderRecommendTab();
     }
 
-    // 双人切换分段控件
     function renderOwnerSegment() {
       const total = state.cards.length;
       const meCount = state.cards.filter(c => c.owner === 'me').length;
       const wifeCount = state.cards.filter(c => c.owner === 'wife').length;
-
       const btnClass = (val) => state.ownerFilter === val
         ? 'bg-white text-[#161C18] font-bold shadow-xs'
         : 'text-[#5C6860] font-medium hover:text-[#161C18]';
@@ -652,7 +1300,6 @@
       `;
     }
 
-    // 绿标（我）/ 黄标（太太）
     function renderOwnerPill(owner, compact = false) {
       if (owner === 'me') {
         return `<span class="inline-flex items-center justify-center shrink-0 rounded-lg font-bold bg-[#D5EDE0] text-[#165B38] ${compact ? 'px-2 py-0.5 fs-tag' : 'px-2.5 py-1 fs-tag'}">我</span>`;
@@ -661,7 +1308,7 @@
     }
 
     // =========================================================================
-    // 6. Tab 1：我的卡片（内屏自动 2 列卡片网格）
+    // 7. Tab 1：我的卡片
     // =========================================================================
     function renderCardsTab() {
       const filtered = state.cards.filter(c => state.ownerFilter === 'all' || c.owner === state.ownerFilter);
@@ -724,7 +1371,6 @@
             </div>
             ${renderOwnerSegment()}
           </div>
-
           <div class="space-y-5">
             ${groupsHtml || `<div class="card-surface p-8 text-center fs-body text-slate-400">暂无卡片，点击左上角 + 新增</div>`}
           </div>
@@ -733,7 +1379,7 @@
     }
 
     // =========================================================================
-    // 7. Tab 2：年费（顶部横向总览 + 下方内屏 2 列排布）
+    // 8. Tab 2：年费
     // =========================================================================
     function renderFeesTab() {
       const filteredCards = state.cards.filter(c => state.ownerFilter === 'all' || c.owner === state.ownerFilter);
@@ -765,10 +1411,9 @@
             ${renderOwnerSegment()}
           </div>
 
-          <!-- 顶部年费与回本总览（内屏自动横向展开） -->
           <div class="card-surface p-4 sm:p-5 space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div class="bg-[#F2F6F3] rounded-2xl p-3.5 sm:p-4">
+              <div class="bg-[#F4F6F5] rounded-2xl p-3.5 sm:p-4">
                 <div class="fs-sub text-[#5C6860] font-medium">总年费成本</div>
                 <div class="fs-amount-lg font-extrabold text-[#161C18] mt-1">$${totalFee.toLocaleString()}</div>
               </div>
@@ -795,7 +1440,6 @@
             </div>
           </div>
 
-          <!-- 年费卡列表（内屏 2 列排布） -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between px-1">
               <h3 class="fs-section font-semibold text-[#47544C]">各卡年费与续费月（点击可编辑）</h3>
@@ -803,9 +1447,7 @@
             </div>
             <div class="duo-grid">
               ${sortedFeeCards.map(c => {
-                const cardUsed = state.benefits
-                  .filter(b => b.cardId === c.id)
-                  .reduce((s, b) => s + Number(b.used || 0), 0);
+                const cardUsed = state.benefits.filter(b => b.cardId === c.id).reduce((s, b) => s + Number(b.used || 0), 0);
                 const pct = c.fee > 0 ? Math.round((cardUsed / c.fee) * 100) : 100;
                 const isKnownMonth = c.renewMonth && c.renewMonth !== '待确认' && c.renewMonth !== '无';
                 return `
@@ -838,11 +1480,10 @@
     }
 
     // =========================================================================
-    // 8. Tab 3：福利（顶部汇总与筛选并排 + 下方内屏 2 列网格）
+    // 9. Tab 3：福利
     // =========================================================================
     function renderBenefitsTab() {
       const cardMap = Object.fromEntries(state.cards.map(c => [c.id, c]));
-
       const filteredBenefits = state.benefits.filter(b => {
         const card = cardMap[b.cardId];
         if (!card) return false;
@@ -868,7 +1509,6 @@
       CYCLE_GROUPS.forEach(g => {
         const items = filteredBenefits.filter(b => b.cycle === g.key);
         if (items.length === 0) return;
-
         const gUsed = items.reduce((s, b) => s + b.used, 0);
         const gTotal = items.reduce((s, b) => s + b.amount, 0);
 
@@ -928,7 +1568,6 @@
             ${renderOwnerSegment()}
           </div>
 
-          <!-- 周期筛选胶囊 -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
             ${cyclePills.map(p => `
               <button onclick="setBenefitCycleFilter('${p.key}')"
@@ -947,7 +1586,7 @@
     }
 
     // =========================================================================
-    // 9. Tab 4：刷哪张（消费场景铺开 + 推荐卡片 2/3 列横向展示）
+    // 10. Tab 4：刷哪张
     // =========================================================================
     function renderRecommendTab() {
       const cardMap = Object.fromEntries(state.cards.map(c => [c.id, c]));
@@ -960,7 +1599,6 @@
             <h2 class="fs-page-title font-extrabold tracking-tight text-[#161C18] mt-0.5">刷哪张</h2>
           </div>
 
-          <!-- 消费场景胶囊自动铺开 -->
           <div class="flex flex-wrap gap-2.5">
             ${SPEND_SCENARIOS.map(s => `
               <button onclick="setScenario('${s.id}')"
@@ -974,12 +1612,8 @@
             `).join('')}
           </div>
 
-          <!-- Top 3 推荐结果（内屏自动 2-3 列横向排布） -->
           <div class="space-y-3 pt-1">
-            <div class="px-1 fs-section font-bold text-[#47544C]">
-              「${current.label}」推荐 Top 3
-            </div>
-
+            <div class="px-1 fs-section font-bold text-[#47544C]">「${current.label}」推荐 Top 3</div>
             <div class="duo-grid duo-grid-3">
               ${current.recs.map((r, idx) => {
                 const card = cardMap[r.cardId];
@@ -996,15 +1630,11 @@
                         <span class="fs-card-title font-bold text-[#161C18] truncate">${card.name}</span>
                       </div>
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-block px-3 py-1 rounded-xl bg-[#E3F1E8] text-[#1B633F] fs-sub font-bold">
-                          ✨ ${r.rate}
-                        </span>
+                        <span class="inline-block px-3 py-1 rounded-xl bg-[#E3F1E8] text-[#1B633F] fs-sub font-bold">✨ ${r.rate}</span>
                         ${card.last4 ? `<span class="fs-tag text-[#7A877F]">尾号 ${card.last4}</span>` : ''}
                       </div>
                     </div>
-                    <p class="fs-sub text-[#4C5951] leading-relaxed bg-[#F5F9F6] p-3 rounded-2xl">
-                      ${r.reason}
-                    </p>
+                    <p class="fs-sub text-[#4C5951] leading-relaxed bg-[#F5F9F6] p-3 rounded-2xl">${r.reason}</p>
                   </div>
                 `;
               }).join('')}
@@ -1015,7 +1645,7 @@
     }
 
     // =========================================================================
-    // 10. 卡片编辑 / 新增 / 删除逻辑
+    // 11. 卡片 CRUD、福利部分核销、备份与日历导出
     // =========================================================================
     function openEditCardModal(cardId) {
       const card = state.cards.find(c => c.id === cardId);
@@ -1052,33 +1682,23 @@
     function saveCardForm() {
       const id = document.getElementById('editCardId').value;
       const name = document.getElementById('editCardName').value.trim();
-      if (!name) {
-        showToast('请输入卡片名称');
-        return;
-      }
+      if (!name) { showToast('请输入卡片名称'); return; }
       const owner = document.getElementById('editCardOwner').value;
       const bank = document.getElementById('editCardBank').value;
       const last4 = document.getElementById('editCardLast4').value.trim();
       const fee = Math.max(0, Number(document.getElementById('editCardFee').value || 0));
       const renewMonth = document.getElementById('editCardRenew').value;
-      const multRaw = document.getElementById('editCardMultipliers').value;
-      const multipliers = multRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const multipliers = document.getElementById('editCardMultipliers').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
       const note = document.getElementById('editCardNote').value.trim();
 
       if (id) {
         const card = state.cards.find(c => c.id === id);
-        if (card) {
-          Object.assign(card, { name, owner, bank, last4, fee, renewMonth, multipliers, note });
-        }
+        if (card) Object.assign(card, { name, owner, bank, last4, fee, renewMonth, multipliers, note });
         showToast('卡片信息已更新');
       } else {
-        state.cards.push({
-          id: 'card-' + Date.now(),
-          name, owner, bank, last4, fee, renewMonth, multipliers, note
-        });
+        state.cards.push({ id: 'card-' + Date.now(), name, owner, bank, last4, fee, renewMonth, multipliers, note });
         showToast('已新增信用卡');
       }
-
       saveState();
       closeModal('cardModal');
       renderApp();
@@ -1095,9 +1715,6 @@
       showToast('已删除该卡片');
     }
 
-    // =========================================================================
-    // 11. 福利勾选与部分核销逻辑
-    // =========================================================================
     function toggleBenefit(id) {
       const b = state.benefits.find(x => x.id === id);
       if (!b) return;
@@ -1135,7 +1752,6 @@
       slider.value = b.used;
       input.max = b.amount;
       input.value = b.used;
-
       openModal('partialModal');
     }
 
@@ -1174,13 +1790,11 @@
       closeModal('partialModal');
     }
 
-    // =========================================================================
-    // 12. 备份导出、导入与 Apple 日历提醒 (.ics)
-    // =========================================================================
     function openMoreMenu() {
       resetConfirmPending = false;
       document.getElementById('resetDataBtn').textContent = '重置默认数据';
       document.getElementById('backupJsonBox').value = '';
+      updateSecuritySettingsUI();
       openModal('moreModal');
     }
 
@@ -1198,15 +1812,10 @@
 
     function importBackupJSON() {
       const raw = document.getElementById('backupJsonBox').value.trim();
-      if (!raw) {
-        showToast('请先粘贴 JSON 备份数据');
-        return;
-      }
+      if (!raw) { showToast('请先粘贴 JSON 备份数据'); return; }
       try {
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.cards) || !Array.isArray(parsed.benefits)) {
-          throw new Error('invalid');
-        }
+        if (!Array.isArray(parsed.cards) || !Array.isArray(parsed.benefits)) throw new Error('invalid');
         state = { ...state, ...parsed };
         if (!state.fontSizeMode) state.fontSizeMode = 'large';
         saveState();
@@ -1244,58 +1853,15 @@
 
     function downloadICS() {
       const events = [
-        {
-          uid: 'ccm-monthly@app',
-          summary: '💳 信用卡管家：月度券清零提醒',
-          desc: '核销本月两张 CSR DoorDash ($35×2)、Lyft ($10×2)、Peloton ($10×2) 及 7 张卡 Instacart ($80) 月度抵用券。',
-          dtstart: '20261228T100000',
-          rrule: 'FREQ=MONTHLY;BYMONTHDAY=28'
-        },
-        {
-          uid: 'ccm-quarterly@app',
-          summary: '🗓️ 信用卡管家：季度报销与 Freedom 5% 激活',
-          desc: '核销 Hilton Aspire $50 航司报销、IHG $25 餐饮券，并激活两张 Freedom 下季度 5% 返现。',
-          dtstart: '20261220T100000',
-          rrule: 'FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=20'
-        },
-        {
-          uid: 'ccm-semiannual@app',
-          summary: '📆 信用卡管家：半年度大额报销清零提醒',
-          desc: '检查两张 CSR StubHub ($150×2) 与 Exclusive Tables ($150×2)、两张 Aeroplan ($50×2)、Aspire Resort ($200) 及 IHG UA ($25)。',
-          dtstart: '20261222T100000',
-          rrule: 'FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=22'
-        },
-        {
-          uid: 'ccm-annual@app',
-          summary: '🎯 信用卡管家：12/31 自然年福利总清算',
-          desc: '检查 Ritz $300 航空杂费报销、两张 CSR The Edit ($500) 与 Select ($250)、IHG 航司满$250减$100、Aspire CLEAR ($219)。',
-          dtstart: '20261218T100000',
-          rrule: 'FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=18'
-        }
+        { uid: 'ccm-monthly@app', summary: '💳 信用卡管家：月度券清零提醒', desc: '核销本月两张 CSR DoorDash ($35×2)、Lyft ($10×2)、Peloton ($10×2) 及 7 张卡 Instacart ($80) 月度抵用券。', dtstart: '20261228T100000', rrule: 'FREQ=MONTHLY;BYMONTHDAY=28' },
+        { uid: 'ccm-quarterly@app', summary: '🗓️ 信用卡管家：季度报销与 Freedom 5% 激活', desc: '核销 Hilton Aspire $50 航司报销、IHG $25 餐饮券，并激活两张 Freedom 下季度 5% 返现。', dtstart: '20261220T100000', rrule: 'FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=20' },
+        { uid: 'ccm-semiannual@app', summary: '📆 信用卡管家：半年度大额报销清零提醒', desc: '检查两张 CSR StubHub ($150×2) 与 Exclusive Tables ($150×2)、两张 Aeroplan ($50×2)、Aspire Resort ($200) 及 IHG UA ($25)。', dtstart: '20261222T100000', rrule: 'FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=22' },
+        { uid: 'ccm-annual@app', summary: '🎯 信用卡管家：12/31 自然年福利总清算', desc: '检查 Ritz $300 航空杂费报销、两张 CSR The Edit ($500) 与 Select ($250)、IHG 航司满$250减$100、Aspire CLEAR ($219)。', dtstart: '20261218T100000', rrule: 'FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=18' }
       ];
 
-      const lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Credit Card Manager//CN',
-        'CALSCALE:GREGORIAN'
-      ];
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Credit Card Manager//CN', 'CALSCALE:GREGORIAN'];
       events.forEach(ev => {
-        lines.push(
-          'BEGIN:VEVENT',
-          `UID:${ev.uid}`,
-          'DTSTAMP:20261215T084500Z',
-          `DTSTART:${ev.dtstart}`,
-          `RRULE:${ev.rrule}`,
-          `SUMMARY:${ev.summary}`,
-          `DESCRIPTION:${ev.desc}`,
-          'BEGIN:VALARM',
-          'TRIGGER:-PT15M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${ev.summary}`,
-          'END:VALARM',
-          'END:VEVENT'
-        );
+        lines.push('BEGIN:VEVENT', `UID:${ev.uid}`, 'DTSTAMP:20261215T185000Z', `DTSTART:${ev.dtstart}`, `RRULE:${ev.rrule}`, `SUMMARY:${ev.summary}`, `DESCRIPTION:${ev.desc}`, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${ev.summary}`, 'END:VALARM', 'END:VEVENT');
       });
       lines.push('END:VCALENDAR');
 
@@ -1311,9 +1877,6 @@
       showToast('已导出 .ics 日历文件，双击即可导入 Apple 日历');
     }
 
-    // =========================================================================
-    // 13. 弹窗与 Toast 辅助工具
-    // =========================================================================
     function openModal(id) {
       const el = document.getElementById(id);
       el.classList.remove('hidden');
@@ -1332,15 +1895,23 @@
       document.getElementById('toastText').textContent = msg;
       toast.classList.remove('opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0');
-      }, 2400);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2600);
     }
 
-    // 启动初始化
-    loadState();
-    applyFontSize();
-    renderApp();
+    // =========================================================================
+    // 12. 启动初始化与锁屏引导判定
+    // =========================================================================
+    window.onload = function () {
+      loadAllData();
+      applyFontSize();
+      renderApp();
+
+      if (security.enabled && security.pinHash) {
+        showLockScreen('unlock', true);
+      } else if (!security.dismissedSetup) {
+        showLockScreen('setup-1', false);
+      }
+    };
   </script>
 </body>
 </html>
