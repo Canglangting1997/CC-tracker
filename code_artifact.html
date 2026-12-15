@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>信用卡管家</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #F4F7F4;
+      --bg-segment: #E8EFEA;
+      --tab-active-bg: #E8F3EC;
+      --tab-active-text: #1E6B45;
+      --me-bg: #D8EFE2;
+      --me-text: #1E6B45;
+      --wife-bg: #F5E6C8;
+      --wife-text: #8A6116;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #E7ECE7;
+      color: #1A1F1C;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+    .app-shell {
+      background-color: var(--bg-app);
+      min-height: 100vh;
+    }
+    @media (min-width: 640px) {
+      body {
+        padding: 20px 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .app-shell {
+        width: 100%;
+        max-width: 430px;
+        min-height: calc(100vh - 40px);
+        border-radius: 36px;
+        box-shadow: 0 24px 60px rgba(18, 38, 26, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        position: relative;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-surface {
+      background: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 1px 3px rgba(16, 24, 20, 0.03);
+      border: 1px solid rgba(20, 40, 28, 0.04);
+    }
+    .glass-nav {
+      background: rgba(244, 247, 244, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .glass-tabbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    input[type="range"] {
+      accent-color: #1E6B45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 移动端 App 主容器（桌面端居中 430px 手机质感，手机端全屏） -->
+  <div class="app-shell flex flex-col">
+
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-30 glass-nav px-4 pt-3.5 pb-2.5 flex items-center justify-between">
+      <button onclick="openAddCardModal()" title="新增卡片"
+        class="w-9 h-9 rounded-full bg-white/90 border border-black/5 flex items-center justify-center text-[#1A1F1C] shadow-xs active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+      </button>
+
+      <h1 class="text-[16px] font-semibold tracking-tight text-[#1A1F1C]">信用卡管家</h1>
+
+      <button onclick="openMoreMenu()" title="数据备份与提醒"
+        class="w-9 h-9 rounded-full bg-white/90 border border-black/5 flex items-center justify-center text-[#1A1F1C] shadow-xs active:scale-95 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <circle cx="5" cy="12" r="1.8" />
+          <circle cx="12" cy="12" r="1.8" />
+          <circle cx="19" cy="12" r="1.8" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- 主内容滚动区 -->
+    <main id="appMain" class="flex-1 px-4 pt-1 pb-24 space-y-4 overflow-y-auto">
+      <!-- 动态渲染 4 个 Tab 内容 -->
+    </main>
+
+    <!-- 底部固定 4-Tab 导航栏（完全还原截图样式） -->
+    <nav class="fixed sm:sticky bottom-0 left-0 right-0 z-30 glass-tabbar px-3 pt-2 pb-3 sm:pb-3">
+      <div class="grid grid-cols-4 gap-1.5 max-w-[430px] mx-auto">
+        <button onclick="switchTab('cards')" id="tab-cards"
+          class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />
+            <line x1="2.5" y1="10" x2="21.5" y2="10" />
+            <line x1="6.5" y1="14.5" x2="10.5" y2="14.5" />
+          </svg>
+          <span class="text-[11px] font-medium">卡片</span>
+        </button>
+
+        <button onclick="switchTab('fees')" id="tab-fees"
+          class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" />
+            <path stroke-linecap="round" d="M8 2.5v4M16 2.5v4M3.5 9.5h17" />
+            <path stroke-linecap="round" d="M8 14h8M8 17h5" />
+          </svg>
+          <span class="text-[11px] font-medium">年费</span>
+        </button>
+
+        <button onclick="switchTab('benefits')" id="tab-benefits"
+          class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v7.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19.5V12m16 0H4m16 0v-2a1.5 1.5 0 00-1.5-1.5h-13A1.5 1.5 0 004 10v2m8-3.5V21m0-12.5c-1.5 0-3.5-.5-3.5-2.5S10 3.5 12 6c2-2.5 3.5-2 3.5 0s-2 2.5-3.5 2.5z" />
+          </svg>
+          <span class="text-[11px] font-medium">福利</span>
+        </button>
+
+        <button onclick="switchTab('recommend')" id="tab-recommend"
+          class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5.5h6M9 9.5h6M9 13.5h4M5.5 3.5h13a1.5 1.5 0 011.5 1.5v14.5l-2.5-1.5-2.5 1.5-2.5-1.5-2.5 1.5-2.5-1.5L5.5 19.5V5a1.5 1.5 0 011.5-1.5z" />
+          </svg>
+          <span class="text-[11px] font-medium">刷哪张</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- 底部抽屉 1：编辑 / 新增卡片 -->
+  <div id="cardModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px]">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="cardModalTitle" class="text-base font-bold text-slate-900">编辑卡片信息</h3>
+        <button onclick="closeModal('cardModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-lg">&times;</button>
+      </div>
+      <div class="overflow-y-auto py-4 space-y-3.5 text-sm flex-1">
+        <input type="hidden" id="editCardId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">卡片名称（升降级可直接改名）</label>
+          <input type="text" id="editCardName" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">持卡人</label>
+            <select id="editCardOwner" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
+              <option value="me">🟢 我的 (绿标)</option>
+              <option value="wife">🟡 太太 (黄标)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">发卡银行</label>
+            <select id="editCardBank" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
+              <option value="Chase">Chase</option>
+              <option value="American Express">American Express</option>
+              <option value="Capital One">Capital One</option>
+              <option value="Citi">Citi</option>
+              <option value="Bank of America">Bank of America</option>
+              <option value="其他银行">其他银行</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">卡号后四位</label>
+            <input type="text" id="editCardLast4" maxlength="4" placeholder="待确认" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">年费 ($)</label>
+            <input type="number" id="editCardFee" min="0" step="5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">年费入账月</label>
+            <select id="editCardRenew" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs">
+              <option value="待确认">待确认</option>
+              <option value="无">无年费</option>
+              <option value="1月">1月</option>
+              <option value="2月">2月</option>
+              <option value="3月">3月</option>
+              <option value="4月">4月</option>
+              <option value="5月">5月</option>
+              <option value="6月">6月</option>
+              <option value="7月">7月</option>
+              <option value="8月">8月</option>
+              <option value="9月">9月</option>
+              <option value="10月">10月</option>
+              <option value="11月">11月</option>
+              <option value="12月">12月</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">返点倍率标签（用英文逗号或中文逗号分隔）</label>
+          <input type="text" id="editCardMultipliers" placeholder="例如：机票/酒店 4x, 餐饮 3x, 其他 1x" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">备注（可选）</label>
+          <input type="text" id="editCardNote" placeholder="例如：2027年1月考虑降级为 Freedom" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <button id="deleteCardBtn" onclick="deleteCurrentCard()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">删除卡片</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeModal('cardModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100">取消</button>
+          <button onclick="saveCardForm()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1E6B45] hover:bg-[#175536]">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部抽屉 2：福利部分使用金额调节 -->
+  <div id="partialModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px]">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span id="partialCardLabel" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md mb-1"></span>
+          <h3 id="partialTitle" class="text-base font-bold text-slate-900">填写已使用金额</h3>
+        </div>
+        <button onclick="closeModal('partialModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-lg">&times;</button>
+      </div>
+      <p id="partialTip" class="text-xs text-slate-500 bg-[#F4F7F4] p-3 rounded-xl leading-relaxed"></p>
+      <div class="space-y-2.5">
+        <div class="flex justify-between items-baseline">
+          <span class="text-xs text-slate-500">已核销金额</span>
+          <span class="text-base font-bold text-[#1E6B45]">$<span id="partialValText">0</span> <span class="text-xs font-normal text-slate-400">/ $<span id="partialMaxText">0</span></span></span>
+        </div>
+        <input type="range" id="partialSlider" min="0" max="100" step="1" oninput="syncPartialFromSlider(this.value)" class="w-full" />
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+            <input type="number" id="partialInput" min="0" step="1" oninput="syncPartialFromInput(this.value)"
+              class="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
+          </div>
+          <button onclick="setPartialFull()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#E8F3EC] text-[#1E6B45]">全额用完</button>
+          <button onclick="setPartialZero()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">清零</button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('partialModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100">取消</button>
+        <button onclick="savePartialBenefit()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1E6B45]">确认保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部抽屉 3：右上角「...」数据备份与日历提醒菜单 -->
+  <div id="moreModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px]">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">更多操作与数据备份</h3>
+        <button onclick="closeModal('moreModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-lg">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="downloadICS()" class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[#E8F3EC] text-[#1E6B45] text-xs font-semibold active:scale-95 transition">
+          <span>⏰</span> 导出日历提醒 (.ics)
+        </button>
+        <button onclick="exportBackupJSON()" class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-slate-100 text-slate-800 text-xs font-semibold active:scale-95 transition">
+          <span>📋</span> 导出并复制 JSON
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-medium text-slate-500">导入 / 同步 JSON 数据（可夫妻双机互传）</label>
+        <textarea id="backupJsonBox" rows="4" placeholder="点击上方“导出并复制 JSON”生成备份，或粘贴对方发来的 JSON 到此处后点击恢复..."
+          class="w-full p-3 rounded-2xl border border-slate-200 text-xs font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="confirmResetData()" id="resetDataBtn" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50">重置为默认 15 张卡</button>
+          <button onclick="importBackupJSON()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#1E6B45]">从文本框导入恢复</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量 Toast 提示 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastText" class="bg-[#1A1F1C]/92 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 预置 15 张美卡完整数据（含精准返点倍率、年费、续费月）
+    // =========================================================================
+    const INITIAL_CARDS = [
+      // 我的 11 张卡（绿标）
+      { id: 'me-csr', owner: 'me', bank: 'Chase', name: 'Chase Sapphire Reserve (CSR)', last4: '', fee: 795, renewMonth: '1月', multipliers: ['Chase Travel 8x', '机票/酒店 4x', '餐饮 3x', '其他 1x'], note: '每年1月续费，附带$300旅行报销与多项半年/月度券' },
+      { id: 'me-ritz', owner: 'me', bank: 'Chase', name: 'Chase Ritz-Carlton', last4: '', fee: 450, renewMonth: '待确认', multipliers: ['万豪 6x', '餐饮/租车/机票 3x', '其他 2x'], note: '含$300航空杂费报销与85k免房券' },
+      { id: 'me-hyatt', owner: 'me', bank: 'Chase', name: 'Chase World of Hyatt', last4: '', fee: 95, renewMonth: '待确认', multipliers: ['Hyatt 4x', '餐饮/机票/健身 2x', '其他 1x'], note: '周年送 Cat 1-4 免房券' },
+      { id: 'me-ihg', owner: 'me', bank: 'Chase', name: 'Chase IHG Premier', last4: '', fee: 150, renewMonth: '待确认', multipliers: ['IHG 10x', '旅行/餐饮/加油 5x', '其他 3x'], note: '2027新年费$150，含50k房券与$100航司满减' },
+      { id: 'me-aeroplan', owner: 'me', bank: 'Chase', name: 'Chase Aeroplan', last4: '', fee: 195, renewMonth: '待确认', multipliers: ['加航/餐饮/超市 3x', '其他 1x'], note: '含25K银卡会籍与每半年$50加航报销' },
+      { id: 'me-ua', owner: 'me', bank: 'Chase', name: 'Chase United Explorer', last4: '', fee: 150, renewMonth: '待确认', multipliers: ['UA/餐饮/酒店 2x', '其他 1x'], note: '含2张Club贵宾厅券与网约车/酒店报销' },
+      { id: 'me-ink', owner: 'me', bank: 'Chase', name: 'Chase Ink Business Unlimited', last4: '', fee: 0, renewMonth: '无', multipliers: ['所有消费 1.5x'], note: '无年费商业卡，每月享$20 Instacart' },
+      { id: 'me-freedom', owner: 'me', bank: 'Chase', name: 'Chase Freedom', last4: '', fee: 0, renewMonth: '无', multipliers: ['季度轮换 5x', '其他 1x'], note: '记得每季度激活 5% 返现类别' },
+      { id: 'me-aspire', owner: 'me', bank: 'American Express', name: 'Amex Hilton Honors Aspire', last4: '', fee: 550, renewMonth: '待确认', multipliers: ['Hilton 14x', '机票/租车/美国餐饮 7x', '其他 3x'], note: '含钻石会籍、不限等级免房券、$400 Resort、$200航司' },
+      { id: 'me-bonvoy', owner: 'me', bank: 'American Express', name: 'Amex Marriott Bonvoy', last4: '', fee: 95, renewMonth: '待确认', multipliers: ['万豪 6x', '美国超市/餐饮/加油 4x', '其他 2x'], note: '周年送 35k 万豪免房券' },
+      { id: 'me-hilton0', owner: 'me', bank: 'American Express', name: 'Amex Hilton Honors (免年费版)', last4: '', fee: 0, renewMonth: '无', multipliers: ['Hilton 7x', '美国餐饮/超市/加油 5x', '其他 3x'], note: '无年费抽屉卡' },
+
+      // 太太的 4 张卡（黄标）
+      { id: 'wife-csr', owner: 'wife', bank: 'Chase', name: 'Chase Sapphire Reserve (CSR)', last4: '', fee: 795, renewMonth: '8月', multipliers: ['Chase Travel 8x', '机票/酒店 4x', '餐饮 3x', '其他 1x'], note: '每年8月续费，附带$300旅行报销与多项半年/月度券' },
+      { id: 'wife-hyatt', owner: 'wife', bank: 'Chase', name: 'Chase World of Hyatt', last4: '', fee: 95, renewMonth: '待确认', multipliers: ['Hyatt 4x', '餐饮/机票/健身 2x', '其他 1x'], note: '周年送 Cat 1-4 免房券' },
+      { id: 'wife-aeroplan', owner: 'wife', bank: 'Chase', name: 'Chase Aeroplan', last4: '', fee: 195, renewMonth: '待确认', multipliers: ['加航/餐饮/超市 3x', '其他 1x'], note: '含25K银卡会籍与每半年$50加航报销' },
+      { id: 'wife-freedom', owner: 'wife', bank: 'Chase', name: 'Chase Freedom', last4: '', fee: 0, renewMonth: '无', multipliers: ['季度轮换 5x', '其他 1x'], note: '记得每季度激活 5% 返现类别' }
+    ];
+
+    // =========================================================================
+    // 2. 预置 2026-2027 全周期福利库（与年费回本实时联动）
+    // =========================================================================
+    const INITIAL_BENEFITS = [
+      // --- 每自然月清零 ---
+      { id: 'ben-me-csr-dd', cardId: 'me-csr', cycle: 'monthly', title: 'DoorDash 餐饮+杂货券', amount: 35, used: 0, tip: '每月 $15 餐厅券 + 2张 $10 杂货/便利店券，月底作废。' },
+      { id: 'ben-wife-csr-dd', cardId: 'wife-csr', cycle: 'monthly', title: 'DoorDash 餐饮+杂货券', amount: 35, used: 0, tip: '每月 $15 餐厅券 + 2张 $10 杂货/便利店券，月底作废。' },
+      { id: 'ben-me-csr-lyft', cardId: 'me-csr', cycle: 'monthly', title: 'Lyft 乘车立减', amount: 10, used: 0, tip: 'Lyft App 内开启自动抵扣并选你的 CSR 付款。' },
+      { id: 'ben-wife-csr-lyft', cardId: 'wife-csr', cycle: 'monthly', title: 'Lyft 乘车立减', amount: 10, used: 0, tip: 'Lyft App 内开启自动抵扣并选太太 CSR 付款。' },
+      { id: 'ben-me-csr-pelo', cardId: 'me-csr', cycle: 'monthly', title: 'Peloton 会员报销', amount: 10, used: 0, tip: '需先在 Chase 福利页激活，刷订阅费报销。' },
+      { id: 'ben-wife-csr-pelo', cardId: 'wife-csr', cycle: 'monthly', title: 'Peloton 会员报销', amount: 10, used: 0, tip: '需先在 Chase 福利页激活，刷订阅费报销。' },
+      { id: 'ben-me-ink-inst', cardId: 'me-ink', cycle: 'monthly', title: 'Instacart 商业版抵用券', amount: 20, used: 0, tip: '走 chase-ink 专属链接激活，一单一卡直接刷卡号（禁 Apple Pay）。' },
+      { id: 'ben-me-ihg-inst', cardId: 'me-ihg', cycle: 'monthly', title: 'Instacart 购物抵用券', amount: 10, used: 0, tip: '一单一卡直接刷卡号，推荐选超市 Pickup 自提。' },
+      { id: 'ben-me-hyatt-inst', cardId: 'me-hyatt', cycle: 'monthly', title: 'Instacart 购物抵用券', amount: 10, used: 0, tip: '一单一卡直接刷卡号，多张卡激活可叠加顺延免费会员。' },
+      { id: 'ben-me-ap-inst', cardId: 'me-aeroplan', cycle: 'monthly', title: 'Instacart 购物抵用券', amount: 10, used: 0, tip: '一单一卡直接刷卡号，当月最后一天清零。' },
+      { id: 'ben-me-ua-inst', cardId: 'me-ua', cycle: 'monthly', title: 'Instacart 购物抵用券', amount: 10, used: 0, tip: '走 chase-united 专属链接激活使用。' },
+      { id: 'ben-wife-hyatt-inst', cardId: 'wife-hyatt', cycle: 'monthly', title: 'Instacart 购物抵用券', amount: 10, used: 0, tip: '建议绑太太独立 Instacart 账号使用。' },
+      { id: 'ben-wife-ap-inst', cardId: 'wife-aeroplan', cycle: 'monthly', title: 'Instacart 购物抵用券', amount: 10, used: 0, tip: '建议绑太太独立 Instacart 账号使用。' },
+      { id: 'ben-me-ua-ride', cardId: 'me-ua', cycle: 'monthly', title: '网约车 (Rideshare) 报销', amount: 5, used: 0, tip: '需先在 Chase App 报名激活，每月打车报销 $5。' },
+
+      // --- 每自然季度清零 ---
+      { id: 'ben-me-aspire-air', cardId: 'me-aspire', cycle: 'quarterly', title: '航司机票报销 ($50/季)', amount: 50, used: 0, tip: '3/31、6/30、9/30、12/31 截止，直接买机票或充 United TravelBank。' },
+      { id: 'ben-me-ihg-fb', cardId: 'me-ihg', cycle: 'quarterly', title: 'IHG 酒店餐饮券 ($25/季)', amount: 25, used: 0, tip: '自动存入 IHG 账户，入住 IHG 酒店挂房账餐饮抵扣。' },
+
+      // --- 每自然半年清零 ---
+      { id: 'ben-me-csr-dining', cardId: 'me-csr', cycle: 'semiannual', title: 'Exclusive Tables 餐饮报销', amount: 150, used: 0, tip: '1–6月 $150 + 7–12月 $150，OpenTable 指定合作餐厅刷卡。' },
+      { id: 'ben-wife-csr-dining', cardId: 'wife-csr', cycle: 'semiannual', title: 'Exclusive Tables 餐饮报销', amount: 150, used: 0, tip: '1–6月 $150 + 7–12月 $150，OpenTable 指定合作餐厅刷卡。' },
+      { id: 'ben-me-csr-stubhub', cardId: 'me-csr', cycle: 'semiannual', title: 'StubHub / viagogo 票务报销', amount: 150, used: 0, tip: '先在 Chase App 激活！6/30 或 12/31 前购票入账即可，不限演出日期。' },
+      { id: 'ben-wife-csr-stubhub', cardId: 'wife-csr', cycle: 'semiannual', title: 'StubHub / viagogo 票务报销', amount: 150, used: 0, tip: '先激活！支持 Split Payment 与你的 CSR 分卡拆单买票。' },
+      { id: 'ben-me-ap-ac', cardId: 'me-aeroplan', cycle: 'semiannual', title: 'Air Canada 加航报销 ($50/半年)', amount: 50, used: 0, tip: '买加航机票/税费，或订可退 Flex 舱位入账后退入 AC Wallet 锁仓 1 年。' },
+      { id: 'ben-wife-ap-ac', cardId: 'wife-aeroplan', cycle: 'semiannual', title: 'Air Canada 加航报销 ($50/半年)', amount: 50, used: 0, tip: '用太太账号与卡片操作，退入太太 AC Wallet。' },
+      { id: 'ben-me-aspire-resort', cardId: 'me-aspire', cycle: 'semiannual', title: 'Hilton Resort 度假村报销', amount: 200, used: 0, tip: '1–6月 $200 + 7–12月 $200，限官网指定 Resort 列表到店付款挂房账。' },
+      { id: 'ben-me-ihg-ua', cardId: 'me-ihg', cycle: 'semiannual', title: 'United TravelBank 充值', amount: 25, used: 0, tip: '需先在 IHG 官网/App 关联你的 UA 账号，每半年自动到账 $25。' },
+
+      // --- 每自然年清零 (12/31) ---
+      { id: 'ben-me-csr-select', cardId: 'me-csr', cycle: 'annual', title: 'Select 酒店报销 (⚠️2026/12/31截止)', amount: 250, used: 0, tip: '2026年底永久下线！Chase Travel 预订指定品牌预付连住 2 晚+。' },
+      { id: 'ben-wife-csr-select', cardId: 'wife-csr', cycle: 'annual', title: 'Select 酒店报销 (⚠️2026/12/31截止)', amount: 250, used: 0, tip: '2026年底永久下线！Chase Travel 预订指定品牌预付连住 2 晚+。' },
+      { id: 'ben-me-csr-edit', cardId: 'me-csr', cycle: 'annual', title: 'The Edit 豪华酒店报销 ($250×2)', amount: 500, used: 0, tip: '自然年内有效，Chase Travel 预订 The Edit 预付连住 2 晚+。' },
+      { id: 'ben-wife-csr-edit', cardId: 'wife-csr', cycle: 'annual', title: 'The Edit 豪华酒店报销 ($250×2)', amount: 500, used: 0, tip: '自然年内有效，Chase Travel 预订 The Edit 预付连住 2 晚+。' },
+      { id: 'ben-me-ritz-air', cardId: 'me-ritz', cycle: 'annual', title: '年度航空杂费报销', amount: 300, used: 0, tip: '12/31前截止，选座/行李/升舱入账后发 Secure Message 找客服报销。' },
+      { id: 'ben-me-aspire-clear', cardId: 'me-aspire', cycle: 'annual', title: 'CLEAR Plus 快速安检报销', amount: 219, used: 0, tip: '刷该卡支付 CLEAR+ 年费自动全额报销。' },
+      { id: 'ben-me-ihg-flight', cardId: 'me-ihg', cycle: 'annual', title: '航司官网满 $250 减 $100', amount: 100, used: 0, tip: '12/31前在航司官网直接购票单笔或累计满 $250 自动触发 $100 报销。' },
+
+      // --- 持卡周年 ---
+      { id: 'ben-me-csr-travel', cardId: 'me-csr', cycle: 'anniversary', title: '通用旅行自动报销 (1月重置)', amount: 300, used: 0, tip: '你的 CSR 每年 1 月续费，在 1 月账单日前刷满机票/酒店/租车/停车即可。' },
+      { id: 'ben-wife-csr-travel', cardId: 'wife-csr', cycle: 'anniversary', title: '通用旅行自动报销 (8月重置)', amount: 300, used: 0, tip: '太太的 CSR 每年 8 月续费，有效至次年 8 月账单日。' },
+      { id: 'ben-me-ua-hotels', cardId: 'me-ua', cycle: 'anniversary', title: 'UA Hotels 报销 ($50×2次)', amount: 100, used: 0, tip: '需走 United Hotels 专属渠道预订，按持卡周年重置。' },
+      { id: 'ben-me-ua-jsx', cardId: 'me-ua', cycle: 'anniversary', title: 'JSX 航司报销', amount: 100, used: 0, tip: '直接购买 JSX 航班自动报销最高 $100。' },
+      { id: 'ben-me-ua-car', cardId: 'me-ua', cycle: 'anniversary', title: 'Avis/Budget 租车返现 ($25×2)', amount: 50, used: 0, tip: '通过 United 租车平台预订返还 UA TravelBank。' },
+      { id: 'ben-me-ua-club', cardId: 'me-ua', cycle: 'anniversary', title: 'United Club 贵宾厅券 (2张)', amount: 80, used: 0, tip: '缴年费后自动存入 UA App 钱包，有效期 1 年。' },
+
+      // --- 6张酒店免房券 ---
+      { id: 'ben-me-ritz-fn', cardId: 'me-ritz', cycle: 'freenight', title: 'Ritz-Carlton 85k 免房券 (估值)', amount: 450, used: 0, tip: '缴年费后发放，1年有效，最多可自贴 25k 分兑换 110k 酒店。' },
+      { id: 'ben-me-aspire-fn', cardId: 'me-aspire', cycle: 'freenight', title: 'Hilton 不限等级免房券 (估值)', amount: 500, used: 0, tip: '缴年费后约 8-10 周发放，华尔道夫/康莱德基础房通用。' },
+      { id: 'ben-me-ihg-fn', cardId: 'me-ihg', cycle: 'freenight', title: 'IHG 50k 免房券 (估值)', amount: 250, used: 0, tip: '可无限加 IHG 积分兑换更高等级酒店。' },
+      { id: 'ben-me-hyatt-fn', cardId: 'me-hyatt', cycle: 'freenight', title: 'Hyatt Cat 1–4 免房券 (估值)', amount: 200, used: 0, tip: '缴年费后发放，自发放日起 1 年有效。' },
+      { id: 'ben-wife-hyatt-fn', cardId: 'wife-hyatt', cycle: 'freenight', title: 'Hyatt Cat 1–4 免房券 (估值)', amount: 200, used: 0, tip: '可与你的 Cat 1-4 券连订两晚度假。' },
+      { id: 'ben-me-bonvoy-fn', cardId: 'me-bonvoy', cycle: 'freenight', title: 'Bonvoy 35k 免房券 (估值)', amount: 180, used: 0, tip: '缴年费后发放，最多可自贴 15k 分兑换 50k 酒店。' }
+    ];
+
+    // =========================================================================
+    // 3. 消费场景智能推荐规则库（Tab 4 刷哪张）
+    // =========================================================================
+    const SPEND_SCENARIOS = [
+      {
+        id: 'dining',
+        label: '美国餐饮',
+        icon: '🍽️',
+        recs: [
+          { cardId: 'me-csr', rate: '餐饮 3x UR', reason: 'UR 积分估值约 2¢/pt，综合回报 ~6%，且支持全球餐厅无境外手续费（太太 CSR 同等）。' },
+          { cardId: 'me-aspire', rate: '美国餐饮 7x Hilton', reason: '若偏好累积希尔顿积分，7x 回报约 3.5%，在美国境内餐厅表现优秀。' },
+          { cardId: 'me-aeroplan', rate: '餐饮 3x Aeroplan', reason: '加航里程估值约 1.5-1.8¢/pt，综合回报 ~5%，且可计入 25K/35K 消费达标。' }
+        ]
+      },
+      {
+        id: 'grocery',
+        label: '美国超市',
+        icon: '🛒',
+        recs: [
+          { cardId: 'me-aeroplan', rate: '超市 3x Aeroplan', reason: '全卡组超市最高高价值里程倍率，回报 ~5%（你和太太的 Aeroplan 均适用）。' },
+          { cardId: 'me-bonvoy', rate: '美国超市 4x 万豪', reason: '万豪积分 4x 回报约 3.2%，适合需要补齐万豪免房券差额时刷。' },
+          { cardId: 'me-hilton0', rate: '美国超市 5x Hilton', reason: '无年费卡自带 5x 希尔顿积分，日常补分顺手可用。' }
+        ]
+      },
+      {
+        id: 'flight',
+        label: '机票',
+        icon: '✈️',
+        recs: [
+          { cardId: 'me-csr', rate: '机票 4x UR', reason: '直订机票 4x UR (~8%回报) + 顶级延误险与取消险，买机票绝对主力。' },
+          { cardId: 'me-aspire', rate: '机票 7x Hilton', reason: '每季度前 $50 优先刷 Aspire 触发季度航司报销，其余仍推荐 CSR。' },
+          { cardId: 'me-ritz', rate: '机票 3x 万豪', reason: '自带顶级航空延误险（6小时即赔），且可用于触发年度 $300 航空杂费报销。' }
+        ]
+      },
+      {
+        id: 'hotel',
+        label: '酒店 (四大集团)',
+        icon: '🏨',
+        recs: [
+          { cardId: 'me-hyatt', rate: 'Hyatt 4x', reason: '入住凯悦集团优先刷 Hyatt 卡（4x + 房晚消费累计）；也可刷 CSR 拿 4x UR。' },
+          { cardId: 'me-aspire', rate: 'Hilton 14x', reason: '入住希尔顿集团必刷 Aspire，14x 叠加钻石会籍总计高达 34x 积分，且触发 Resort 报销。' },
+          { cardId: 'me-ihg', rate: 'IHG 10x / 万豪 6x', reason: '住 IHG 必刷 IHG Premier (10x)；住万豪必刷 Ritz-Carlton 或 Bonvoy (6x)。' }
+        ]
+      },
+      {
+        id: 'aircanada',
+        label: '加航 Air Canada',
+        icon: '🍁',
+        recs: [
+          { cardId: 'me-aeroplan', rate: '加航 3x + $50报销', reason: '每半年先刷各自 Aeroplan 卡触发 $50 加航报销，同时享首件免费托运行李与 25K 权益。' },
+          { cardId: 'me-csr', rate: '机票 4x UR', reason: '超出 $50 报销额度的大额加航机票，用 CSR 付款拿 4x UR 与更强延误险。' },
+          { cardId: 'wife-aeroplan', rate: '加航 3x + $50报销', reason: '别忘了太太的 Aeroplan 每半年也有独立 $50 加航报销额度。' }
+        ]
+      },
+      {
+        id: 'travel',
+        label: '旅行 / 租车',
+        icon: '🚗',
+        recs: [
+          { cardId: 'me-csr', rate: 'Chase Travel 8x / 租车 Primary险', reason: '租车首选 CSR，自带 Primary CDW 主车险；Chase Travel 预订享 8x UR。' },
+          { cardId: 'me-ritz', rate: '租车 3x + Primary险', reason: 'Ritz-Carlton 同样自带 Primary 主租车险，且 3x 万豪积分。' },
+          { cardId: 'me-aspire', rate: '指定租车 7x Hilton', reason: '若不需要信用卡主车险，指定租车行刷 Aspire 可拿 7x 希尔顿积分。' }
+        ]
+      },
+      {
+        id: 'other',
+        label: '日常无类别消费',
+        icon: '🛍️',
+        recs: [
+          { cardId: 'me-ink', rate: '所有消费 1.5x UR', reason: '1.5x UR 可转点 Hyatt/加航，综合价值约 3%，是日常杂项消费一卡流首选。' },
+          { cardId: 'me-ritz', rate: '其他消费 2x 万豪', reason: '每美元稳定 2x 万豪积分，无类别消费回报约 1.6%。' },
+          { cardId: 'me-ihg', rate: '其他消费 3x IHG', reason: '3x IHG 积分回报约 1.5%，且刷满 $20k 有额外奖励。' }
+        ]
+      }
+    ];
+
+    const CYCLE_GROUPS = [
+      { key: 'monthly', label: '每自然月清零', badge: '月底清零' },
+      { key: 'quarterly', label: '每自然季度清零', badge: '季末清零' },
+      { key: 'semiannual', label: '每自然半年清零', badge: '6/30 & 12/31' },
+      { key: 'annual', label: '每自然年清零 (12/31)', badge: '12/31 截止' },
+      { key: 'anniversary', label: '持卡周年重置', badge: '按年费月' },
+      { key: 'freenight', label: '6张酒店免房券', badge: '1年有效' }
+    ];
+
+    // =========================================================================
+    // 4. 应用状态与持久化 (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'cc_manager_min_app_v1';
+
+    let state = {
+      activeTab: 'cards', // 'cards' | 'fees' | 'benefits' | 'recommend'
+      ownerFilter: 'all', // 'all' | 'me' | 'wife'
+      benefitCycleFilter: 'all',
+      activeScenario: 'dining',
+      cards: JSON.parse(JSON.stringify(INITIAL_CARDS)),
+      benefits: JSON.parse(JSON.stringify(INITIAL_BENEFITS))
+    };
+
+    let activePartialBenefitId = null;
+    let resetConfirmPending = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.cards && parsed.benefits) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) {
+        console.error('Load state error:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Save state error:', e);
+      }
+    }
+
+    // =========================================================================
+    // 5. 导航与渲染入口
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function setOwnerFilter(owner) {
+      state.ownerFilter = owner;
+      renderApp();
+    }
+
+    function setBenefitCycleFilter(cycle) {
+      state.benefitCycleFilter = cycle;
+      renderApp();
+    }
+
+    function setScenario(id) {
+      state.activeScenario = id;
+      renderApp();
+    }
+
+    function renderApp() {
+      // 更新底部 Tab 选中态（完全还原截图的浅薄荷绿底色 #E8F3EC + 深绿图标文字）
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#6A756E] hover:text-[#1A1F1C] transition';
+      });
+      const activeBtn = document.getElementById(`tab-${state.activeTab}`);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl bg-[#E8F3EC] text-[#1E6B45] transition';
+      }
+
+      const main = document.getElementById('appMain');
+      if (state.activeTab === 'cards') {
+        main.innerHTML = renderCardsTab();
+      } else if (state.activeTab === 'fees') {
+        main.innerHTML = renderFeesTab();
+      } else if (state.activeTab === 'benefits') {
+        main.innerHTML = renderBenefitsTab();
+      } else if (state.activeTab === 'recommend') {
+        main.innerHTML = renderRecommendTab();
+      }
+    }
+
+    // 通用双人切换分段控件（Segmented Control）
+    function renderOwnerSegment() {
+      const total = state.cards.length;
+      const meCount = state.cards.filter(c => c.owner === 'me').length;
+      const wifeCount = state.cards.filter(c => c.owner === 'wife').length;
+
+      const btnClass = (val) => state.ownerFilter === val
+        ? 'bg-white text-[#1A1F1C] font-semibold shadow-xs'
+        : 'text-[#6A756E] font-medium hover:text-[#1A1F1C]';
+
+      return `
+        <div class="bg-[#E8EFEA] p-1 rounded-[14px] grid grid-cols-3 gap-1 text-[13px]">
+          <button onclick="setOwnerFilter('all')" class="py-1.5 rounded-[10px] transition ${btnClass('all')}">全部 (${total})</button>
+          <button onclick="setOwnerFilter('me')" class="py-1.5 rounded-[10px] transition ${btnClass('me')}">我的 (${meCount})</button>
+          <button onclick="setOwnerFilter('wife')" class="py-1.5 rounded-[10px] transition ${btnClass('wife')}">太太 (${wifeCount})</button>
+        </div>
+      `;
+    }
+
+    // 持卡人双色圆角标签（绿标=我，黄标=太太）
+    function renderOwnerPill(owner, compact = false) {
+      if (owner === 'me') {
+        return `<span class="inline-flex items-center justify-center shrink-0 rounded-md font-semibold bg-[#D8EFE2] text-[#1E6B45] ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'w-8 h-5 text-[11px]'}">我</span>`;
+      }
+      return `<span class="inline-flex items-center justify-center shrink-0 rounded-md font-semibold bg-[#F5E6C8] text-[#8A6116] ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'w-8 h-5 text-[11px]'}">太太</span>`;
+    }
+
+    // =========================================================================
+    // 6. Tab 1：我的卡片（完全还原截图排版）
+    // =========================================================================
+    function renderCardsTab() {
+      const filtered = state.cards.filter(c => state.ownerFilter === 'all' || c.owner === state.ownerFilter);
+
+      // 按发卡行归档
+      const bankOrder = ['Chase', 'American Express', 'Capital One', 'Citi', 'Bank of America', '其他银行'];
+      const grouped = {};
+      filtered.forEach(c => {
+        if (!grouped[c.bank]) grouped[c.bank] = [];
+        grouped[c.bank].push(c);
+      });
+
+      const bankKeys = Object.keys(grouped).sort((a, b) => {
+        const ia = bankOrder.indexOf(a);
+        const ib = bankOrder.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+
+      let groupsHtml = '';
+      bankKeys.forEach(bank => {
+        const list = grouped[bank];
+        groupsHtml += `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1 pt-1">
+              <h3 class="text-[14px] font-medium text-[#525D56]">${bank}</h3>
+              <span class="text-[12px] text-[#8A948E]">${list.length} 张</span>
+            </div>
+            <div class="card-surface divide-y divide-[#F0F3F0] overflow-hidden">
+              ${list.map(c => `
+                <div onclick="openEditCardModal('${c.id}')" class="p-3.5 active:bg-[#F7FAF8] transition cursor-pointer flex items-center gap-3">
+                  <div class="self-start pt-0.5">
+                    ${renderOwnerPill(c.owner)}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[14.5px] font-semibold text-[#1A1F1C] leading-snug truncate">${c.name}</div>
+                    <div class="text-[11.5px] text-[#96A09A] mt-0.5 flex items-center gap-2">
+                      <span>${c.last4 ? `尾号 ${c.last4}` : '尾号待确认'}</span>
+                      ${c.fee > 0 ? `<span>· 年费 $${c.fee}${c.renewMonth && c.renewMonth !== '待确认' && c.renewMonth !== '无' ? ` (${c.renewMonth})` : ''}</span>` : '<span>· 免年费</span>'}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                      ${(c.multipliers || []).map(m => `
+                        <span class="inline-block bg-[#F1F4F2] text-[#5B655F] text-[10.5px] font-medium px-2 py-0.5 rounded-md">${m}</span>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <svg class="w-4 h-4 text-[#B8C2BC] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="px-0.5 pt-1">
+            <div class="text-[12px] text-[#7A857E] font-medium">${filtered.length} 张卡 · 按银行归档</div>
+            <h2 class="text-[26px] font-bold tracking-tight text-[#1A1F1C] leading-tight mt-0.5">我的卡片</h2>
+          </div>
+
+          ${renderOwnerSegment()}
+
+          <div class="space-y-4">
+            ${groupsHtml || `<div class="card-surface p-8 text-center text-xs text-slate-400">暂无卡片，点击左上角 + 新增</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. Tab 2：年费（年费汇总与 ROI 回本分析）
+    // =========================================================================
+    function renderFeesTab() {
+      const filteredCards = state.cards.filter(c => state.ownerFilter === 'all' || c.owner === state.ownerFilter);
+      const feeCards = filteredCards.filter(c => Number(c.fee) > 0);
+      const totalFee = feeCards.reduce((sum, c) => sum + Number(c.fee || 0), 0);
+
+      // 联动 Tab 3 福利核销结果
+      const cardIds = new Set(filteredCards.map(c => c.id));
+      const totalUsed = state.benefits
+        .filter(b => cardIds.has(b.cardId))
+        .reduce((sum, b) => sum + Number(b.used || 0), 0);
+
+      const net = totalUsed - totalFee;
+      const roiPct = totalFee > 0 ? Math.round((totalUsed / totalFee) * 100) : 100;
+
+      // 按续费月排序（有具体月份的靠前，待确认靠后）
+      const sortedFeeCards = [...feeCards].sort((a, b) => {
+        const ma = parseInt(a.renewMonth) || 99;
+        const mb = parseInt(b.renewMonth) || 99;
+        if (ma !== mb) return ma - mb;
+        return b.fee - a.fee;
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="px-0.5 pt-1">
+            <div class="text-[12px] text-[#7A857E] font-medium">${feeCards.length} 张年费卡 · 实时联动福利回本</div>
+            <h2 class="text-[26px] font-bold tracking-tight text-[#1A1F1C] leading-tight mt-0.5">年费账本</h2>
+          </div>
+
+          ${renderOwnerSegment()}
+
+          <!-- 顶部年费与回本总览卡片 -->
+          <div class="card-surface p-4 space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-[#F4F7F4] rounded-2xl p-3.5">
+                <div class="text-[11px] text-[#6A756E] font-medium">总年费成本</div>
+                <div class="text-[22px] font-bold text-[#1A1F1C] mt-1">$${totalFee.toLocaleString()}</div>
+              </div>
+              <div class="bg-[#E8F3EC] rounded-2xl p-3.5">
+                <div class="text-[11px] text-[#1E6B45] font-medium">已核销福利价值</div>
+                <div class="text-[22px] font-bold text-[#1E6B45] mt-1">$${totalUsed.toLocaleString()}</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium text-[#525D56]">总体回本进度 <strong class="text-[#1E6B45]">${roiPct}%</strong></span>
+                <span class="font-semibold ${net >= 0 ? 'text-[#1E6B45]' : 'text-[#8A6116]'}">
+                  ${net >= 0 ? `已净赚 +$${net.toLocaleString()}` : `距回本差 $${Math.abs(net).toLocaleString()}`}
+                </span>
+              </div>
+              <div class="w-full h-2 bg-[#E8EFEA] rounded-full overflow-hidden">
+                <div class="h-full bg-[#1E6B45] rounded-full transition-all duration-300" style="width: ${Math.min(100, roiPct)}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 单卡年费与回本明细列表 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-[13px] font-medium text-[#525D56]">各卡年费与续费月（点击可编辑）</h3>
+              <span class="text-[11px] text-[#8A948E]">按续费月排序</span>
+            </div>
+            <div class="card-surface divide-y divide-[#F0F3F0] overflow-hidden">
+              ${sortedFeeCards.map(c => {
+                const cardUsed = state.benefits
+                  .filter(b => b.cardId === c.id)
+                  .reduce((s, b) => s + Number(b.used || 0), 0);
+                const pct = c.fee > 0 ? Math.round((cardUsed / c.fee) * 100) : 100;
+                const isKnownMonth = c.renewMonth && c.renewMonth !== '待确认' && c.renewMonth !== '无';
+                return `
+                  <div onclick="openEditCardModal('${c.id}')" class="p-3.5 active:bg-[#F7FAF8] cursor-pointer space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        ${renderOwnerPill(c.owner, true)}
+                        <span class="text-[14px] font-semibold text-[#1A1F1C] truncate">${c.name}</span>
+                      </div>
+                      <span class="text-[14px] font-bold text-[#1A1F1C] shrink-0">$${c.fee}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11.5px]">
+                      <span class="px-2 py-0.5 rounded-md ${isKnownMonth ? 'bg-[#E8F3EC] text-[#1E6B45] font-medium' : 'bg-[#F1F4F2] text-[#7A857E]'}">
+                        ${isKnownMonth ? `${c.renewMonth}续费` : '续费月待确认'}
+                      </span>
+                      <span class="text-[#525D56]">
+                        已回本 <strong class="${cardUsed >= c.fee ? 'text-[#1E6B45]' : 'text-[#1A1F1C]'}">$${cardUsed}</strong> (${pct}%)
+                      </span>
+                    </div>
+                    <div class="w-full h-1.5 bg-[#EFF3F0] rounded-full overflow-hidden">
+                      <div class="h-full ${cardUsed >= c.fee ? 'bg-[#1E6B45]' : 'bg-[#7CB395]'} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. Tab 3：福利（全周期报销与免房券追踪）
+    // =========================================================================
+    function renderBenefitsTab() {
+      const cardMap = Object.fromEntries(state.cards.map(c => [c.id, c]));
+
+      const filteredBenefits = state.benefits.filter(b => {
+        const card = cardMap[b.cardId];
+        if (!card) return false;
+        if (state.ownerFilter !== 'all' && card.owner !== state.ownerFilter) return false;
+        if (state.benefitCycleFilter !== 'all' && b.cycle !== state.benefitCycleFilter) return false;
+        return true;
+      });
+
+      const totalVal = filteredBenefits.reduce((s, b) => s + b.amount, 0);
+      const totalUsed = filteredBenefits.reduce((s, b) => s + b.used, 0);
+
+      const cyclePills = [
+        { key: 'all', label: '全部周期' },
+        { key: 'monthly', label: '每自然月' },
+        { key: 'quarterly', label: '每季度' },
+        { key: 'semiannual', label: '每半年' },
+        { key: 'annual', label: '自然年 12/31' },
+        { key: 'anniversary', label: '持卡周年' },
+        { key: 'freenight', label: '6张免房券' }
+      ];
+
+      let groupsHtml = '';
+      CYCLE_GROUPS.forEach(g => {
+        const items = filteredBenefits.filter(b => b.cycle === g.key);
+        if (items.length === 0) return;
+
+        const gUsed = items.reduce((s, b) => s + b.used, 0);
+        const gTotal = items.reduce((s, b) => s + b.amount, 0);
+
+        groupsHtml += `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1 pt-1">
+              <h3 class="text-[13.5px] font-semibold text-[#3C4640]">${g.label}</h3>
+              <span class="text-[11.5px] font-medium text-[#1E6B45]">$${gUsed} / $${gTotal}</span>
+            </div>
+            <div class="card-surface divide-y divide-[#F0F3F0] overflow-hidden">
+              ${items.map(b => {
+                const card = cardMap[b.cardId];
+                const isDone = b.used >= b.amount && b.amount > 0;
+                const isPartial = b.used > 0 && b.used < b.amount;
+                return `
+                  <div class="p-3.5 flex items-start gap-3 ${isDone ? 'bg-[#FAFDFB]' : ''}">
+                    <button onclick="toggleBenefit('${b.id}')" aria-label="勾选完成"
+                      class="mt-0.5 w-5 h-5 rounded-full border-[1.8px] flex items-center justify-center shrink-0 transition
+                      ${isDone ? 'bg-[#1E6B45] border-[#1E6B45] text-white' : (isPartial ? 'border-[#1E6B45] bg-[#E8F3EC]' : 'border-[#C5CFC8] bg-white')}">
+                      ${isDone ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : (isPartial ? '<span class="w-2 h-2 rounded-full bg-[#1E6B45]"></span>' : '')}
+                    </button>
+
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${renderOwnerPill(card.owner, true)}
+                        <span class="text-[11.5px] font-medium text-[#6A756E]">${card.name.replace('Chase ', '').replace('Amex ', '')}</span>
+                      </div>
+                      <div class="text-[13.5px] font-semibold mt-1 leading-snug ${isDone ? 'line-through text-[#9AA59E]' : 'text-[#1A1F1C]'}">
+                        ${b.title}
+                      </div>
+                      ${b.tip ? `<p class="text-[11px] text-[#7D8881] mt-1 leading-relaxed">${b.tip}</p>` : ''}
+                    </div>
+
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                      <div class="text-[13.5px] font-bold ${isDone ? 'text-[#1E6B45]' : 'text-[#1A1F1C]'}">
+                        $${b.used}<span class="text-[11px] font-normal text-[#96A09A]">/$${b.amount}</span>
+                      </div>
+                      <button onclick="openPartialModal('${b.id}')"
+                        class="text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-[#F1F4F2] text-[#525D56] hover:bg-[#E8F3EC] hover:text-[#1E6B45] transition">
+                        ${isPartial ? '改金额' : '部分使用'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      return `
+        <div class="space-y-3.5">
+          <div class="px-0.5 pt-1 flex items-end justify-between">
+            <div>
+              <div class="text-[12px] text-[#7A857E] font-medium">已核销 $${totalUsed.toLocaleString()} / 当前列表 $${totalVal.toLocaleString()}</div>
+              <h2 class="text-[26px] font-bold tracking-tight text-[#1A1F1C] leading-tight mt-0.5">福利追踪</h2>
+            </div>
+          </div>
+
+          ${renderOwnerSegment()}
+
+          <!-- 周期筛选胶囊 -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            ${cyclePills.map(p => `
+              <button onclick="setBenefitCycleFilter('${p.key}')"
+                class="shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium transition
+                ${state.benefitCycleFilter === p.key ? 'bg-[#1E6B45] text-white' : 'bg-white text-[#525D56] border border-black/5'}">
+                ${p.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-4">
+            ${groupsHtml || `<div class="card-surface p-8 text-center text-xs text-slate-400">当前筛选条件下暂无福利项</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. Tab 4：刷哪张（消费场景智能推荐）
+    // =========================================================================
+    function renderRecommendTab() {
+      const cardMap = Object.fromEntries(state.cards.map(c => [c.id, c]));
+      const current = SPEND_SCENARIOS.find(s => s.id === state.activeScenario) || SPEND_SCENARIOS[0];
+
+      return `
+        <div class="space-y-4">
+          <div class="px-0.5 pt-1">
+            <div class="text-[12px] text-[#7A857E] font-medium">基于你们夫妻 15 张卡智能匹配</div>
+            <h2 class="text-[26px] font-bold tracking-tight text-[#1A1F1C] leading-tight mt-0.5">刷哪张</h2>
+          </div>
+
+          <!-- 消费场景胶囊网格 -->
+          <div class="flex flex-wrap gap-2">
+            ${SPEND_SCENARIOS.map(s => `
+              <button onclick="setScenario('${s.id}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-[12.5px] font-medium transition
+                ${state.activeScenario === s.id
+                  ? 'bg-[#1E6B45] text-white shadow-xs'
+                  : 'bg-white text-[#3C4640] border border-black/5 hover:bg-[#E8F3EC]'}">
+                <span>${s.icon}</span>
+                <span>${s.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Top 3 推荐结果 -->
+          <div class="space-y-2.5 pt-1">
+            <div class="px-1 text-[13px] font-medium text-[#525D56]">
+              「${current.label}」推荐 Top 3
+            </div>
+
+            ${current.recs.map((r, idx) => {
+              const card = cardMap[r.cardId];
+              if (!card) return '';
+              const rankBg = idx === 0
+                ? 'bg-[#1E6B45] text-white'
+                : (idx === 1 ? 'bg-[#E8F3EC] text-[#1E6B45]' : 'bg-[#F1F4F2] text-[#5B655F]');
+              return `
+                <div class="card-surface p-4 space-y-2.5 ${idx === 0 ? 'ring-1 ring-[#1E6B45]/25' : ''}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${rankBg}">${idx + 1}</span>
+                      ${renderOwnerPill(card.owner, true)}
+                      <span class="text-[14.5px] font-bold text-[#1A1F1C] truncate">${card.name}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-[#E8F3EC] text-[#1E6B45] text-[12px] font-semibold">
+                      ✨ ${r.rate}
+                    </span>
+                    ${card.last4 ? `<span class="text-[11.5px] text-[#8A948E]">尾号 ${card.last4}</span>` : ''}
+                  </div>
+                  <p class="text-[12px] text-[#5B655F] leading-relaxed bg-[#F7FAF8] p-2.5 rounded-xl">
+                    ${r.reason}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. 卡片编辑 / 新增 / 删除逻辑
+    // =========================================================================
+    function openEditCardModal(cardId) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+      document.getElementById('cardModalTitle').textContent = '维护卡片信息';
+      document.getElementById('editCardId').value = card.id;
+      document.getElementById('editCardName').value = card.name;
+      document.getElementById('editCardOwner').value = card.owner;
+      document.getElementById('editCardBank').value = card.bank;
+      document.getElementById('editCardLast4').value = card.last4 || '';
+      document.getElementById('editCardFee').value = card.fee;
+      document.getElementById('editCardRenew').value = card.renewMonth || '待确认';
+      document.getElementById('editCardMultipliers').value = (card.multipliers || []).join(', ');
+      document.getElementById('editCardNote').value = card.note || '';
+      document.getElementById('deleteCardBtn').classList.remove('hidden');
+      openModal('cardModal');
+    }
+
+    function openAddCardModal() {
+      document.getElementById('cardModalTitle').textContent = '新增信用卡';
+      document.getElementById('editCardId').value = '';
+      document.getElementById('editCardName').value = '';
+      document.getElementById('editCardOwner').value = state.ownerFilter === 'wife' ? 'wife' : 'me';
+      document.getElementById('editCardBank').value = 'Chase';
+      document.getElementById('editCardLast4').value = '';
+      document.getElementById('editCardFee').value = 0;
+      document.getElementById('editCardRenew').value = '待确认';
+      document.getElementById('editCardMultipliers').value = '其他 1x';
+      document.getElementById('editCardNote').value = '';
+      document.getElementById('deleteCardBtn').classList.add('hidden');
+      openModal('cardModal');
+    }
+
+    function saveCardForm() {
+      const id = document.getElementById('editCardId').value;
+      const name = document.getElementById('editCardName').value.trim();
+      if (!name) {
+        showToast('请输入卡片名称');
+        return;
+      }
+      const owner = document.getElementById('editCardOwner').value;
+      const bank = document.getElementById('editCardBank').value;
+      const last4 = document.getElementById('editCardLast4').value.trim();
+      const fee = Math.max(0, Number(document.getElementById('editCardFee').value || 0));
+      const renewMonth = document.getElementById('editCardRenew').value;
+      const multRaw = document.getElementById('editCardMultipliers').value;
+      const multipliers = multRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const note = document.getElementById('editCardNote').value.trim();
+
+      if (id) {
+        const card = state.cards.find(c => c.id === id);
+        if (card) {
+          Object.assign(card, { name, owner, bank, last4, fee, renewMonth, multipliers, note });
+        }
+        showToast('卡片信息已更新');
+      } else {
+        state.cards.push({
+          id: 'card-' + Date.now(),
+          name, owner, bank, last4, fee, renewMonth, multipliers, note
+        });
+        showToast('已新增信用卡');
+      }
+
+      saveState();
+      closeModal('cardModal');
+      renderApp();
+    }
+
+    function deleteCurrentCard() {
+      const id = document.getElementById('editCardId').value;
+      if (!id) return;
+      state.cards = state.cards.filter(c => c.id !== id);
+      state.benefits = state.benefits.filter(b => b.cardId !== id);
+      saveState();
+      closeModal('cardModal');
+      renderApp();
+      showToast('已删除该卡片');
+    }
+
+    // =========================================================================
+    // 11. 福利勾选与部分核销逻辑
+    // =========================================================================
+    function toggleBenefit(id) {
+      const b = state.benefits.find(x => x.id === id);
+      if (!b) return;
+      if (b.used >= b.amount) {
+        b.used = 0;
+        showToast('已取消完成状态');
+      } else {
+        b.used = b.amount;
+        showToast(`已核销 $${b.amount}，年费回本已同步更新`);
+      }
+      saveState();
+      renderApp();
+    }
+
+    function openPartialModal(id) {
+      const b = state.benefits.find(x => x.id === id);
+      if (!b) return;
+      const card = state.cards.find(c => c.id === b.cardId);
+      activePartialBenefitId = id;
+
+      const labelEl = document.getElementById('partialCardLabel');
+      labelEl.textContent = card ? `${card.owner === 'me' ? '我 · ' : '太太 · '}${card.name}` : '';
+      labelEl.className = card && card.owner === 'wife'
+        ? 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md mb-1 bg-[#F5E6C8] text-[#8A6116]'
+        : 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md mb-1 bg-[#D8EFE2] text-[#1E6B45]';
+
+      document.getElementById('partialTitle').textContent = b.title;
+      document.getElementById('partialTip').textContent = b.tip || '拖动滑块或输入已使用的金额。';
+      document.getElementById('partialMaxText').textContent = b.amount;
+      document.getElementById('partialValText').textContent = b.used;
+
+      const slider = document.getElementById('partialSlider');
+      const input = document.getElementById('partialInput');
+      slider.max = b.amount;
+      slider.value = b.used;
+      input.max = b.amount;
+      input.value = b.used;
+
+      openModal('partialModal');
+    }
+
+    function syncPartialFromSlider(val) {
+      document.getElementById('partialValText').textContent = val;
+      document.getElementById('partialInput').value = val;
+    }
+
+    function syncPartialFromInput(val) {
+      const max = Number(document.getElementById('partialSlider').max);
+      const clamped = Math.max(0, Math.min(max, Number(val) || 0));
+      document.getElementById('partialValText').textContent = clamped;
+      document.getElementById('partialSlider').value = clamped;
+    }
+
+    function setPartialFull() {
+      const max = Number(document.getElementById('partialSlider').max);
+      document.getElementById('partialInput').value = max;
+      syncPartialFromInput(max);
+    }
+
+    function setPartialZero() {
+      document.getElementById('partialInput').value = 0;
+      syncPartialFromInput(0);
+    }
+
+    function savePartialBenefit() {
+      const b = state.benefits.find(x => x.id === activePartialBenefitId);
+      if (b) {
+        const val = Math.max(0, Math.min(b.amount, Number(document.getElementById('partialInput').value || 0)));
+        b.used = val;
+        saveState();
+        renderApp();
+        showToast(`已更新为 $${val} / $${b.amount}`);
+      }
+      closeModal('partialModal');
+    }
+
+    // =========================================================================
+    // 12. 备份导出、导入与 Apple 日历提醒 (.ics)
+    // =========================================================================
+    function openMoreMenu() {
+      resetConfirmPending = false;
+      document.getElementById('resetDataBtn').textContent = '重置为默认 15 张卡';
+      document.getElementById('backupJsonBox').value = '';
+      openModal('moreModal');
+    }
+
+    function exportBackupJSON() {
+      const box = document.getElementById('backupJsonBox');
+      box.value = JSON.stringify(state);
+      box.select();
+      try {
+        document.execCommand('copy');
+        showToast('备份 JSON 已生成并复制到剪贴板');
+      } catch (e) {
+        showToast('已生成 JSON，请手动全选复制');
+      }
+    }
+
+    function importBackupJSON() {
+      const raw = document.getElementById('backupJsonBox').value.trim();
+      if (!raw) {
+        showToast('请先粘贴 JSON 备份数据');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.cards) || !Array.isArray(parsed.benefits)) {
+          throw new Error('invalid');
+        }
+        state = { ...state, ...parsed };
+        saveState();
+        closeModal('moreModal');
+        renderApp();
+        showToast('数据导入成功！');
+      } catch (e) {
+        showToast('JSON 格式有误，请检查是否复制完整');
+      }
+    }
+
+    function confirmResetData() {
+      const btn = document.getElementById('resetDataBtn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = '再次点击确认重置';
+        return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        activeTab: 'cards',
+        ownerFilter: 'all',
+        benefitCycleFilter: 'all',
+        activeScenario: 'dining',
+        cards: JSON.parse(JSON.stringify(INITIAL_CARDS)),
+        benefits: JSON.parse(JSON.stringify(INITIAL_BENEFITS))
+      };
+      closeModal('moreModal');
+      renderApp();
+      showToast('已恢复默认 15 张卡数据');
+    }
+
+    function downloadICS() {
+      const events = [
+        {
+          uid: 'ccm-monthly@app',
+          summary: '💳 信用卡管家：月度券清零提醒',
+          desc: '核销本月两张 CSR DoorDash ($35×2)、Lyft ($10×2)、Peloton ($10×2) 及 7 张卡 Instacart ($80) 月度抵用券。',
+          dtstart: '20261228T100000',
+          rrule: 'FREQ=MONTHLY;BYMONTHDAY=28'
+        },
+        {
+          uid: 'ccm-quarterly@app',
+          summary: '🗓️ 信用卡管家：季度报销与 Freedom 5% 激活',
+          desc: '核销 Hilton Aspire $50 航司报销、IHG $25 餐饮券，并激活两张 Freedom 下季度 5% 返现。',
+          dtstart: '20261220T100000',
+          rrule: 'FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=20'
+        },
+        {
+          uid: 'ccm-semiannual@app',
+          summary: '📆 信用卡管家：半年度大额报销清零提醒',
+          desc: '检查两张 CSR StubHub ($150×2) 与 Exclusive Tables ($150×2)、两张 Aeroplan ($50×2)、Aspire Resort ($200) 及 IHG UA ($25)。',
+          dtstart: '20261222T100000',
+          rrule: 'FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=22'
+        },
+        {
+          uid: 'ccm-annual@app',
+          summary: '🎯 信用卡管家：12/31 自然年福利总清算',
+          desc: '检查 Ritz $300 航空杂费报销、两张 CSR The Edit ($500) 与 Select ($250)、IHG 航司满$250减$100、Aspire CLEAR ($219)。',
+          dtstart: '20261218T100000',
+          rrule: 'FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=18'
+        }
+      ];
+
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Credit Card Manager//CN',
+        'CALSCALE:GREGORIAN'
+      ];
+      events.forEach(ev => {
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${ev.uid}`,
+          'DTSTAMP:20261215T084500Z',
+          `DTSTART:${ev.dtstart}`,
+          `RRULE:${ev.rrule}`,
+          `SUMMARY:${ev.summary}`,
+          `DESCRIPTION:${ev.desc}`,
+          'BEGIN:VALARM',
+          'TRIGGER:-PT15M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${ev.summary}`,
+          'END:VALARM',
+          'END:VEVENT'
+        );
+      });
+      lines.push('END:VCALENDAR');
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '信用卡管家周期提醒.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已导出 .ics 日历文件，双击即可导入 Apple 日历');
+    }
+
+    // =========================================================================
+    // 13. 弹窗与 Toast 辅助工具
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // 启动初始化
+    loadState();
+    renderApp();
+  </script>
+</body>
+</html>
