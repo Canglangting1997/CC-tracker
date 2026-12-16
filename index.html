@@ -6,18 +6,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="信用卡管家" />
-  <meta name="theme-color" content="#F4F6F5" />
+  <meta name="theme-color" content="#F3F5F4" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
-  <title>信用卡管家</title>
+  <title>信用卡管家 / Card Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-app: #F4F6F5;
-      --font-scale: 1.04;
+      --bg-app: #F3F5F4;
+      --font-scale: 1.08;
     }
     * {
       -webkit-tap-highlight-color: transparent;
@@ -28,7 +25,7 @@
       background-color: var(--bg-app);
     }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
       background-color: var(--bg-app);
       color: #161C18;
       -webkit-font-smoothing: antialiased;
@@ -37,7 +34,7 @@
       overflow-x: hidden;
     }
     .glass-nav {
-      background: rgba(244, 246, 245, 0.92);
+      background: rgba(243, 245, 244, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       padding-top: calc(10px + env(safe-area-inset-top));
@@ -46,11 +43,11 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(20, 40, 28, 0.06);
+      border-top: 1px solid rgba(20, 40, 28, 0.07);
       padding-bottom: calc(8px + env(safe-area-inset-bottom));
     }
     .main-content {
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
     .card-surface {
       background: #FFFFFF;
@@ -58,7 +55,7 @@
       box-shadow: 0 2px 10px rgba(16, 32, 22, 0.035);
       border: 1px solid rgba(20, 40, 28, 0.05);
     }
-    /* iPhone Duo / Foldable responsive grid: 1-col outer (< 600px), 2-col inner (>= 600px) */
+    /* iPhone Duo / Foldable responsive grid */
     .duo-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -80,7 +77,7 @@
       height: 8px;
     }
     .lock-overlay {
-      background: rgba(244, 246, 245, 0.96);
+      background: rgba(243, 245, 244, 0.97);
       backdrop-filter: blur(26px);
       -webkit-backdrop-filter: blur(26px);
       padding-top: env(safe-area-inset-top);
@@ -91,9 +88,9 @@
       height: 72px;
       border-radius: 9999px;
       background: #FFFFFF;
-      border: 1px solid rgba(20, 40, 28, 0.06);
+      border: 1px solid rgba(20, 40, 28, 0.07);
       box-shadow: 0 2px 8px rgba(16, 32, 22, 0.04);
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       font-weight: 600;
       color: #161C18;
       display: flex;
@@ -123,6 +120,21 @@
     }
     .animate-spin-slow {
       animation: spinSlow 1.1s linear infinite;
+    }
+    .art-picker-btn {
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #F3F5F4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .art-picker-btn.active {
+      border-color: #1B633F;
+      background: #E3F1E8;
     }
   </style>
 </head>
@@ -181,9 +193,9 @@
     </div>
   </div>
 
-  <!-- Main App Container -->
+  <!-- Main App Shell -->
   <div class="w-full max-w-4xl mx-auto min-h-screen flex flex-col">
-    <!-- Top Header -->
+    <!-- Sticky Header -->
     <header class="sticky top-0 z-30 glass-nav px-3.5 sm:px-6 pb-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" onclick="openAddCardModal()" aria-label="Add Card"
@@ -199,7 +211,6 @@
       <h1 id="headerAppTitle" class="text-base sm:text-lg font-bold tracking-tight text-[#161C18] truncate text-center">信用卡管家</h1>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Cloud Sync Status Pill -->
         <button type="button" id="cloudSyncTopBtn" onclick="handleTopCloudSyncClick()"
           class="h-10 px-2.5 rounded-full bg-white border border-black/5 flex items-center justify-center gap-1.5 text-xs font-semibold shadow-sm active:scale-95 transition">
           <span id="cloudSyncTopIcon" class="flex items-center"></span>
@@ -259,7 +270,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label id="lblCardOwner" class="block text-xs font-semibold text-[#525D56] mb-1"></label>
-            <select id="editCardOwner" class="w-full touch-target px-3 py-2 rounded-xl border border-slate-200 bg-white"></select>
+            <select id="editCardOwner" onchange="renderCardArtPicker(document.getElementById('editCardArt').value)" class="w-full touch-target px-3 py-2 rounded-xl border border-slate-200 bg-white"></select>
           </div>
           <div>
             <label id="lblCardBank" class="block text-xs font-semibold text-[#525D56] mb-1"></label>
@@ -295,6 +306,11 @@
           <label id="lblCardNote" class="block text-xs font-semibold text-[#525D56] mb-1"></label>
           <input type="text" id="editCardNote" class="w-full touch-target px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white" />
         </div>
+        <div>
+          <label id="lblCardArt" class="block text-xs font-semibold text-[#525D56] mb-1.5"></label>
+          <input type="hidden" id="editCardArt" value="csr" />
+          <div id="cardArtPickerGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
+        </div>
       </div>
       <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
         <button type="button" id="deleteCardBtn" onclick="deleteCurrentCard()" class="touch-target px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 active:scale-95 transition"></button>
@@ -316,7 +332,7 @@
         </div>
         <button type="button" onclick="closeModal('partialModal')" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xl shrink-0">&times;</button>
       </div>
-      <p id="partialTip" class="text-xs text-[#525D56] bg-[#F4F6F5] p-3 rounded-xl leading-relaxed"></p>
+      <p id="partialTip" class="text-xs text-[#525D56] bg-[#F3F5F4] p-3 rounded-xl leading-relaxed"></p>
       <div class="space-y-3">
         <div class="flex justify-between items-baseline">
           <span id="lblPartialUsed" class="text-xs text-[#525D56] font-medium"></span>
@@ -340,7 +356,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: Settings (Cloud Sync, Language, Security, Local Backup & Calendar) -->
+  <!-- Modal 3: Settings -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -349,21 +365,19 @@
       </div>
 
       <div class="overflow-y-auto py-4 space-y-4 flex-1">
-        <!-- Section 0: GitHub Secret Gist Cloud Sync (Top & Prominent) -->
-        <section id="cloudSyncSection" class="bg-[#EEF5F0] border border-[#1B633F]/15 rounded-2xl p-4 space-y-3">
+        <!-- Section 1: Cloud Sync -->
+        <section class="bg-[#EEF5F0] border border-[#1B633F]/15 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 id="lblCloudSyncTitle" class="text-sm font-extrabold text-[#161C18]"></h4>
             <span id="cloudSyncBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
           </div>
 
-          <!-- Not Connected View -->
           <div id="cloudSyncSetupView" class="space-y-3">
             <div class="bg-[#DCE8E0] p-1 rounded-xl grid grid-cols-2 gap-1 text-xs">
               <button type="button" id="syncTabBtn-create" onclick="switchSyncSetupTab('create')" class="touch-target rounded-lg transition px-2"></button>
               <button type="button" id="syncTabBtn-join" onclick="switchSyncSetupTab('join')" class="touch-target rounded-lg transition px-2"></button>
             </div>
 
-            <!-- Tab A: Create New Secret Gist -->
             <div id="syncTabPanel-create" class="space-y-2.5">
               <p id="lblSyncCreateHint" class="text-xs text-[#47544C] leading-relaxed"></p>
               <input type="password" id="syncCreateTokenInput" autocomplete="off"
@@ -372,7 +386,6 @@
                 class="w-full touch-target py-2.5 px-4 rounded-xl bg-[#1B633F] text-white text-xs font-bold shadow-sm active:scale-95 transition"></button>
             </div>
 
-            <!-- Tab B: Join Existing Sync -->
             <div id="syncTabPanel-join" class="hidden space-y-2.5">
               <p id="lblSyncJoinHint" class="text-xs text-[#47544C] leading-relaxed"></p>
               <textarea id="syncPairingCodeInput" rows="2"
@@ -388,7 +401,6 @@
             </div>
           </div>
 
-          <!-- Connected View -->
           <div id="cloudSyncConnectedView" class="hidden space-y-3">
             <div class="bg-white rounded-xl p-3 border border-black/5 space-y-1.5 text-xs">
               <div class="flex justify-between items-center">
@@ -415,8 +427,8 @@
           </div>
         </section>
 
-        <!-- Section 1: Language -->
-        <section class="bg-[#F4F6F5] rounded-2xl p-3.5 space-y-2.5">
+        <!-- Section 2: Language -->
+        <section class="bg-[#F3F5F4] rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <h4 id="lblLangSection" class="text-sm font-bold text-[#161C18]"></h4>
             <span id="detectedLangBadge" class="text-xs text-[#5C6860] font-medium"></span>
@@ -428,8 +440,8 @@
           </div>
         </section>
 
-        <!-- Section 2: Security (PIN & Touch ID) -->
-        <section class="bg-[#F4F6F5] rounded-2xl p-3.5 space-y-3">
+        <!-- Section 3: Security -->
+        <section class="bg-[#F3F5F4] rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h4 id="lblSecuritySection" class="text-sm font-bold text-[#161C18]"></h4>
             <span id="securityStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
@@ -454,8 +466,8 @@
           </div>
         </section>
 
-        <!-- Section 3: Local Backup & Calendar -->
-        <section class="bg-[#F4F6F5] rounded-2xl p-3.5 space-y-3">
+        <!-- Section 4: Local Backup & Calendar -->
+        <section class="bg-[#F3F5F4] rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 id="lblSyncSection" class="text-sm font-bold text-[#161C18]"></h4>
             <span id="lastBackupText" class="text-xs text-[#5C6860] font-medium"></span>
@@ -498,7 +510,7 @@
         <h3 id="importPreviewTitle" class="text-base font-bold text-[#161C18]"></h3>
         <button type="button" onclick="closeModal('importPreviewModal')" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xl">&times;</button>
       </div>
-      <div class="bg-[#F4F6F5] rounded-2xl p-3.5 space-y-2 text-xs">
+      <div class="bg-[#F3F5F4] rounded-2xl p-3.5 space-y-2 text-xs">
         <div class="flex justify-between">
           <span id="lblPreviewTime" class="text-[#5C6860]"></span>
           <span id="previewTimeVal" class="font-bold text-[#161C18]"></span>
@@ -538,9 +550,9 @@
         tabRecommend: '刷哪张',
         all: '全部',
         mine: '我的',
-        wife: '太太',
+        spouse: '太太',
         pillMe: '我的',
-        pillWife: '太太',
+        pillSpouse: '太太',
         fontNormal: '正常',
         fontLarge: '大字',
         fontXLarge: '超大',
@@ -595,7 +607,7 @@
         lblCardName: '卡片名称',
         lblCardOwner: '持卡人',
         optOwnerMe: '🟢 我的 (绿标)',
-        optOwnerWife: '🟡 太太 (黄标)',
+        optOwnerSpouse: '🟡 太太 (黄标)',
         lblCardBank: '发卡银行',
         lblCardLast4: '卡号后四位',
         phLast4: '选填',
@@ -605,6 +617,7 @@
         phMult: '例如：餐饮 3x, 机票 3x, 其他 1x',
         lblCardNote: '备注（可选）',
         phNote: '例如：每年1月续费',
+        lblCardArt: '卡面缩略图样式',
         btnDeleteCard: '删除卡片',
         btnCancel: '取消',
         btnSave: '保存',
@@ -618,7 +631,6 @@
         btnConfirmSave: '确认保存',
         toastPartialSaved: '已更新为 ${v} / ${max}',
         settingsTitle: '设置、云同步与备份',
-        // Cloud Sync
         lblCloudSyncTitle: '☁️ 夫妻双机云同步 (GitHub Gist)',
         syncTopIdle: '未配置',
         syncTopSynced: '已同步 ✓',
@@ -656,7 +668,6 @@
         toastSyncDisconnected: '已断开云同步（本地数据保留）',
         toastPairingCopied: '配对码已复制！直接发给太太即可',
         toastPairingManual: '请手动复制配对码',
-        // Language & Security & Backup
         lblLangSection: '🌐 语言 / Language',
         langAuto: '跟随系统',
         detectedLang: '系统: {code}',
@@ -754,9 +765,9 @@
         tabRecommend: 'Best Card',
         all: 'All',
         mine: 'Mine',
-        wife: 'Spouse',
+        spouse: 'Spouse',
         pillMe: 'Mine',
-        pillWife: 'Spouse',
+        pillSpouse: 'Spouse',
         fontNormal: 'Std',
         fontLarge: 'Large',
         fontXLarge: 'XL',
@@ -811,7 +822,7 @@
         lblCardName: 'Card Name',
         lblCardOwner: 'Cardholder',
         optOwnerMe: '🟢 Mine (Green)',
-        optOwnerWife: '🟡 Spouse (Amber)',
+        optOwnerSpouse: '🟡 Spouse (Amber)',
         lblCardBank: 'Bank',
         lblCardLast4: 'Last 4 Digits',
         phLast4: 'Optional',
@@ -821,6 +832,7 @@
         phMult: 'e.g. Dining 3x, Travel 3x',
         lblCardNote: 'Notes (Optional)',
         phNote: 'e.g. Renews every January',
+        lblCardArt: 'Card Art Thumbnail',
         btnDeleteCard: 'Delete',
         btnCancel: 'Cancel',
         btnSave: 'Save',
@@ -834,7 +846,6 @@
         btnConfirmSave: 'Save',
         toastPartialSaved: 'Updated to ${v} / ${max}',
         settingsTitle: 'Settings, Cloud Sync & Backup',
-        // Cloud Sync
         lblCloudSyncTitle: '☁️ Cloud Sync (GitHub Gist)',
         syncTopIdle: 'Not Set',
         syncTopSynced: 'Synced ✓',
@@ -872,7 +883,6 @@
         toastSyncDisconnected: 'Disconnected from cloud sync',
         toastPairingCopied: 'Pairing Code copied! Send it to your spouse',
         toastPairingManual: 'Please copy the Pairing Code manually',
-        // Language & Security & Backup
         lblLangSection: '🌐 Language / 语言',
         langAuto: 'Auto',
         detectedLang: 'System: {code}',
@@ -965,244 +975,378 @@
     };
 
     // =========================================================================
-    // 2. Pre-loaded 15 Cards (11 User, 4 Spouse)
+    // 2. Guaranteed-Visible Inline CSS + SVG Mini Card Art Engine
+    // =========================================================================
+    const CARD_ART_CONFIGS = {
+      csr: {
+        label: 'CSR',
+        bg: 'linear-gradient(135deg, #0b1e47 0%, #1d4ed8 55%, #0f172a 100%)',
+        chip: '#CBD5E1',
+        code: 'CSR',
+        codeColor: '#FFFFFF',
+        border: '1px solid rgba(255,255,255,0.22)',
+        svg: '<path d="M-2,24 Q18,12 38,20 T64,12 L64,40 L-2,40 Z" fill="rgba(147,197,253,0.22)"/><path d="M-2,30 Q20,18 42,26 T64,19" fill="none" stroke="rgba(219,234,254,0.35)" stroke-width="1.2"/>'
+      },
+      ritz: {
+        label: 'Ritz',
+        bg: 'linear-gradient(135deg, #111111 0%, #2a2620 60%, #09090b 100%)',
+        chip: '#D4AF37',
+        code: 'RITZ',
+        codeColor: '#F3D06B',
+        border: '1px solid rgba(212,175,55,0.55)',
+        svg: '<path d="M40,12 L42,7 L45,10 L48,6 L51,10 L54,7 L55,12 Z" fill="#D4AF37" opacity="0.92"/><rect x="40" y="13.2" width="15" height="1.3" rx="0.6" fill="#D4AF37" opacity="0.85"/>'
+      },
+      aspire: {
+        label: 'Aspire',
+        bg: 'linear-gradient(135deg, #0c1f3f 0%, #1e3a8a 55%, #0a192f 100%)',
+        chip: '#E2C675',
+        code: 'ASPIRE',
+        codeColor: '#FDE68A',
+        border: '1px solid rgba(226,198,117,0.35)',
+        svg: '<polygon points="24,0 38,0 18,40 6,40" fill="rgba(253,230,138,0.16)"/><line x1="36" y1="0" x2="16" y2="40" stroke="rgba(253,230,138,0.35)" stroke-width="1"/>'
+      },
+      ihg: {
+        label: 'IHG',
+        bg: 'linear-gradient(135deg, #1f2937 0%, #9a3412 55%, #431407 100%)',
+        chip: '#E2E8F0',
+        code: 'IHG',
+        codeColor: '#FFEDD5',
+        border: '1px solid rgba(251,146,60,0.35)',
+        svg: '<circle cx="48" cy="10" r="10" fill="rgba(251,146,60,0.28)"/><circle cx="48" cy="10" r="5" fill="rgba(253,186,116,0.32)"/>'
+      },
+      hyatt: {
+        label: 'Hyatt',
+        bg: 'linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0e7490 100%)',
+        chip: '#CBD5E1',
+        code: 'HYATT',
+        codeColor: '#E0F2FE',
+        border: '1px solid rgba(56,189,248,0.35)',
+        svg: '<path d="M-2,31 C16,31 26,10 62,7" fill="none" stroke="#38BDF8" stroke-width="2.6" opacity="0.85"/><path d="M-2,35 C20,35 30,15 62,12" fill="none" stroke="#2DD4BF" stroke-width="1.4" opacity="0.7"/>'
+      },
+      aeroplan: {
+        label: 'Aeroplan',
+        bg: 'linear-gradient(135deg, #18181b 0%, #3f3f46 55%, #991b1b 100%)',
+        chip: '#D4D4D8',
+        code: 'AC',
+        codeColor: '#FFFFFF',
+        border: '1px solid rgba(239,68,68,0.4)',
+        svg: '<path d="M47,6 L48.5,10 L52,9 L50,12.5 L53.5,14 L49.5,15.5 L50,18 L47,16.5 L44,18 L44.5,15.5 L40.5,14 L44,12.5 L42,9 L45.5,10 Z" fill="#EF4444"/>'
+      },
+      united: {
+        label: 'United',
+        bg: 'linear-gradient(135deg, #002244 0%, #0369a1 60%, #0c4a6e 100%)',
+        chip: '#E2E8F0',
+        code: 'UA',
+        codeColor: '#E0F2FE',
+        border: '1px solid rgba(125,211,252,0.3)',
+        svg: '<circle cx="48" cy="14" r="10" fill="none" stroke="rgba(186,230,253,0.4)" stroke-width="1"/><ellipse cx="48" cy="14" rx="5" ry="10" fill="none" stroke="rgba(186,230,253,0.35)" stroke-width="0.9"/><line x1="38" y1="14" x2="58" y2="14" stroke="rgba(186,230,253,0.35)" stroke-width="0.9"/>'
+      },
+      ink: {
+        label: 'Ink',
+        bg: 'linear-gradient(135deg, #172554 0%, #2563eb 55%, #1e3a8a 100%)',
+        chip: '#CBD5E1',
+        code: 'INK',
+        codeColor: '#BAE6FD',
+        border: '1px solid rgba(147,197,253,0.32)',
+        svg: '<line x1="0" y1="10" x2="60" y2="10" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/><line x1="0" y1="20" x2="60" y2="20" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/><line x1="30" y1="0" x2="30" y2="40" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/><line x1="45" y1="0" x2="45" y2="40" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>'
+      },
+      bonvoy: {
+        label: 'Bonvoy',
+        bg: 'linear-gradient(135deg, #4c0519 0%, #881337 55%, #2e1065 100%)',
+        chip: '#E6B88A',
+        code: 'MB',
+        codeColor: '#FDE68A',
+        border: '1px solid rgba(251,191,36,0.35)',
+        svg: '<rect x="0" y="25" width="60" height="2.4" fill="#F59E0B" opacity="0.65"/><line x1="0" y1="11" x2="60" y2="28" stroke="rgba(253,230,138,0.22)" stroke-width="1"/>'
+      },
+      alaska: {
+        label: 'Alaska',
+        bg: 'linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #022c22 100%)',
+        chip: '#E2E8F0',
+        code: 'AS',
+        codeColor: '#CCFBF1',
+        border: '1px solid rgba(45,212,191,0.38)',
+        svg: '<path d="M-2,28 Q16,14 34,22 T62,10 L62,16 Q40,28 24,26 T-2,34 Z" fill="#2DD4BF" opacity="0.48"/><path d="M-2,32 Q20,20 38,25 T62,16" fill="none" stroke="#86EFAC" stroke-width="1.3" opacity="0.7"/>'
+      },
+      freedom: {
+        label: 'Freedom',
+        bg: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 55%, #1d4ed8 100%)',
+        chip: '#E2E8F0',
+        code: 'CF',
+        codeColor: '#FFFFFF',
+        border: '1px solid rgba(191,219,254,0.38)',
+        svg: '<path d="M-2,22 Q20,6 42,20 T64,12 L64,40 L-2,40 Z" fill="rgba(255,255,255,0.14)"/><polygon points="38,0 60,0 60,22" fill="rgba(255,255,255,0.12)"/>'
+      }
+    };
+
+    const CARD_ART_KEYS = Object.keys(CARD_ART_CONFIGS);
+
+    function getCardArt(card) {
+      if (!card) return 'csr';
+      const existing = card.art || card.cardStyle;
+      if (existing && CARD_ART_CONFIGS[existing]) return existing;
+      const hay = ((card.id || '') + ' ' + (card.name || '')).toLowerCase();
+      if (hay.includes('reserve') || hay.includes('csr')) return 'csr';
+      if (hay.includes('ritz')) return 'ritz';
+      if (hay.includes('aspire') || hay.includes('hilton')) return 'aspire';
+      if (hay.includes('ihg')) return 'ihg';
+      if (hay.includes('hyatt')) return 'hyatt';
+      if (hay.includes('aeroplan')) return 'aeroplan';
+      if (hay.includes('united') || hay.includes('-ua')) return 'united';
+      if (hay.includes('ink')) return 'ink';
+      if (hay.includes('bonvoy') || hay.includes('marriott')) return 'bonvoy';
+      if (hay.includes('alaska')) return 'alaska';
+      if (hay.includes('freedom') || hay.includes('cfu') || hay.includes('cff')) return 'freedom';
+      return card.bank === 'American Express' ? 'aspire' : 'csr';
+    }
+
+    function normalizeOwner(owner) {
+      return (owner === 'spouse' || owner === 'wife') ? 'spouse' : 'me';
+    }
+
+    /**
+     * Renders a 100% guaranteed-visible mini credit card thumbnail using explicit inline CSS & SVG.
+     */
+    function renderCardThumb(card, width = 56, height = 36, showOwnerDot = true) {
+      const artKey = getCardArt(card);
+      const cfg = CARD_ART_CONFIGS[artKey] || CARD_ART_CONFIGS.csr;
+      const isSpouse = card && normalizeOwner(card.owner) === 'spouse';
+      const dotColor = isSpouse ? '#F59E0B' : '#10B981';
+      const codeFontSize = width <= 44 ? '7px' : (cfg.code.length >= 5 ? '7.5px' : '8.5px');
+      const chipW = Math.round(width * 0.21);
+      const chipH = Math.round(height * 0.25);
+
+      return `
+        <div style="position:relative;display:inline-flex;flex-shrink:0;width:${width}px;height:${height}px;">
+          <div style="width:${width}px;height:${height}px;border-radius:6px;background:${cfg.bg};border:${cfg.border};position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);display:inline-flex;align-items:center;justify-content:center;">
+            <svg viewBox="0 0 60 38" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+              ${cfg.svg}
+            </svg>
+            <!-- Metallic EMV Chip -->
+            <div style="position:absolute;left:${Math.round(width * 0.11)}px;top:${Math.round(height * 0.34)}px;width:${chipW}px;height:${chipH}px;border-radius:2px;background:${cfg.chip};box-shadow:inset 0 0 0 0.6px rgba(0,0,0,0.3);opacity:0.94;"></div>
+            <!-- Brand Code -->
+            <span style="position:absolute;right:4px;bottom:2px;font-size:${codeFontSize};font-weight:800;letter-spacing:0.4px;line-height:1;color:${cfg.codeColor};text-shadow:0 1px 2px rgba(0,0,0,0.55);font-family:-apple-system,BlinkMacSystemFont,sans-serif;">${cfg.code}</span>
+          </div>
+          ${showOwnerDot ? `<span style="position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:9999px;background:${dotColor};border:1.5px solid #FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.28);pointer-events:none;"></span>` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. Preloaded 15 Cards (11 User, 4 Spouse) & 2026-2027 Benefits
     // =========================================================================
     const INITIAL_CARDS = [
-      // Chase (11)
-      { id: 'me-csr', owner: 'me', bank: 'Chase', name: 'Chase Sapphire Reserve', last4: '', fee: 795, renewMonth: 1, multipliers: [{ zh: '餐饮 3x', en: 'Dining 3x' }, { zh: '旅行 4x/8x Portal', en: 'Travel 4x/8x Portal' }, { zh: 'Lyft 5x', en: 'Lyft 5x' }], note: { zh: '每年1月续费，含 $300 旅行报销', en: 'Renews Jan; $300 travel credit' } },
-      { id: 'wife-csr', owner: 'wife', bank: 'Chase', name: 'Chase Sapphire Reserve', last4: '', fee: 795, renewMonth: 8, multipliers: [{ zh: '餐饮 3x', en: 'Dining 3x' }, { zh: '旅行 4x/8x Portal', en: 'Travel 4x/8x Portal' }, { zh: 'Lyft 5x', en: 'Lyft 5x' }], note: { zh: '每年8月续费，含 $300 旅行报销', en: 'Renews Aug; $300 travel credit' } },
-      { id: 'me-ritz', owner: 'me', bank: 'Chase', name: 'Ritz-Carlton Visa Infinite', last4: '', fee: 450, renewMonth: 5, multipliers: [{ zh: '万豪 6x', en: 'Marriott 6x' }, { zh: '餐饮/机票/租车 3x', en: 'Dining/Air/Car 3x' }, { zh: '其他 2x', en: 'Other 2x' }], note: { zh: '每年5月续费，85k 免房券 + $300 航空报销', en: 'Renews May; 85k FNA & $300 airline credit' } },
-      { id: 'me-ihg', owner: 'me', bank: 'Chase', name: 'Chase IHG One Rewards Premier', last4: '', fee: 99, renewMonth: 4, multipliers: [{ zh: 'IHG 26x', en: 'IHG 26x' }, { zh: '旅行/餐饮/加油 5x', en: 'Travel/Dining/Gas 5x' }, { zh: '其他 3x', en: 'Other 3x' }], note: { zh: '每年4月续费，50k 免房券 + 航司/餐饮/UA 额度', en: 'Renews Apr; 50k FNA & travel credits' } },
-      { id: 'me-hyatt', owner: 'me', bank: 'Chase', name: 'Chase World of Hyatt', last4: '', fee: 95, renewMonth: 6, multipliers: [{ zh: 'Hyatt 9x', en: 'Hyatt 9x' }, { zh: '餐饮/机票/出行 2x', en: 'Dining/Air/Transit 2x' }], note: { zh: '每年6月续费，送 Cat 1-4 免房券', en: 'Renews Jun; Cat 1-4 Free Night' } },
-      { id: 'wife-hyatt', owner: 'wife', bank: 'Chase', name: 'Chase World of Hyatt', last4: '', fee: 95, renewMonth: 9, multipliers: [{ zh: 'Hyatt 9x', en: 'Hyatt 9x' }, { zh: '餐饮/机票/出行 2x', en: 'Dining/Air/Transit 2x' }], note: { zh: '每年9月续费，送 Cat 1-4 免房券', en: 'Renews Sep; Cat 1-4 Free Night' } },
-      { id: 'me-aeroplan', owner: 'me', bank: 'Chase', name: 'Chase Aeroplan', last4: '', fee: 95, renewMonth: 3, multipliers: [{ zh: '加航/超市/餐饮 3x', en: 'Air Canada/Groceries/Dining 3x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年3月续费，每半年 $50 加航报销', en: 'Renews Mar; $50 semi-annual Air Canada credit' } },
-      { id: 'wife-aeroplan', owner: 'wife', bank: 'Chase', name: 'Chase Aeroplan', last4: '', fee: 95, renewMonth: 10, multipliers: [{ zh: '加航/超市/餐饮 3x', en: 'Air Canada/Groceries/Dining 3x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年10月续费，每半年 $50 加航报销', en: 'Renews Oct; $50 semi-annual Air Canada credit' } },
-      { id: 'me-ua', owner: 'me', bank: 'Chase', name: 'Chase United Explorer', last4: '', fee: 150, renewMonth: 7, multipliers: [{ zh: 'UA 2x', en: 'UA 2x' }, { zh: '餐饮/酒店 2x', en: 'Dining/Hotel 2x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年7月续费，含 2 张 Club 券及酒店/JSX/租车报销', en: 'Renews Jul; 2 Club passes & travel credits' } },
-      { id: 'me-ink', owner: 'me', bank: 'Chase', name: 'Chase Ink Business Unlimited', last4: '', fee: 0, renewMonth: 2, multipliers: [{ zh: '全部消费 1.5x UR', en: 'All Purchases 1.5x UR' }], note: { zh: '免年费，每月 $20 Instacart', en: 'No annual fee; $20/mo Instacart' } },
-      { id: 'me-cfu', owner: 'me', bank: 'Chase', name: 'Chase Freedom Unlimited', last4: '', fee: 0, renewMonth: 11, multipliers: [{ zh: '餐饮/药店 3x', en: 'Dining/Drugstore 3x' }, { zh: '其他 1.5x', en: 'Other 1.5x' }], note: { zh: '免年费万能卡', en: 'No-fee everyday UR card' } },
-      // American Express (2)
-      { id: 'me-aspire', owner: 'me', bank: 'American Express', name: 'Amex Hilton Honors Aspire', last4: '', fee: 550, renewMonth: 6, multipliers: [{ zh: 'Hilton 14x', en: 'Hilton 14x' }, { zh: '机票/租车/美国餐饮 7x', en: 'Air/Car/US Dining 7x' }, { zh: '其他 3x', en: 'Other 3x' }], note: { zh: '每年6月续费，不限等级免房券 + $400 Resort + $200 航司', en: 'Renews Jun; Uncapped FNC, $400 Resort, $200 Flight' } },
-      { id: 'me-bonvoy', owner: 'me', bank: 'American Express', name: 'Amex Marriott Bonvoy', last4: '', fee: 95, renewMonth: 11, multipliers: [{ zh: '万豪 6x', en: 'Marriott 6x' }, { zh: '美国餐饮/加油 3x', en: 'US Dining/Gas 3x' }, { zh: '其他 2x', en: 'Other 2x' }], note: { zh: '每年11月续费，送 35k 免房券', en: 'Renews Nov; 35k Free Night Award' } },
-      // Bank of America (2)
-      { id: 'me-alaska', owner: 'me', bank: 'Bank of America', name: 'BofA Alaska Airlines Visa', last4: '', fee: 95, renewMonth: 5, multipliers: [{ zh: 'Alaska 3x', en: 'Alaska 3x' }, { zh: '加油/出行/有线 2x', en: 'Gas/Transit/Cable 2x' }], note: { zh: '每年5月续费，免费托运与同行票', en: 'Renews May; Free bag & companion fare' } },
-      { id: 'wife-bofa', owner: 'wife', bank: 'Bank of America', name: 'BofA Customized Cash Rewards', last4: '', fee: 0, renewMonth: 12, multipliers: [{ zh: '网购/自选 3%', en: 'Online/Choice 3%' }, { zh: '超市 2%', en: 'Grocery 2%' }], note: { zh: '免年费，适合网购 3% 返现', en: 'No fee; 3% online shopping / choice category' } }
+      // User (11 cards)
+      { id: 'me-csr', owner: 'me', bank: 'Chase', name: 'Chase Sapphire Reserve', art: 'csr', last4: '', fee: 795, renewMonth: 1, multipliers: [{ zh: 'Chase Travel 8x', en: 'Portal 8x' }, { zh: '餐饮/旅行 3x', en: 'Dining/Travel 3x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年1月续费，含 $300 通用旅行报销', en: 'Renews Jan; $300 travel credit' } },
+      { id: 'me-ritz', owner: 'me', bank: 'Chase', name: 'Chase Ritz-Carlton', art: 'ritz', last4: '', fee: 450, renewMonth: 6, multipliers: [{ zh: 'Marriott 6x', en: 'Marriott 6x' }, { zh: '餐饮/租车/机票 3x', en: 'Dining/Car/Air 3x' }, { zh: '其他 2x', en: 'Other 2x' }], note: { zh: '每年6月续费，85k 免房券 + $300 航空报销', en: 'Renews Jun; 85k FNA & $300 airline credit' } },
+      { id: 'me-ihg', owner: 'me', bank: 'Chase', name: 'Chase IHG One Rewards Premier', art: 'ihg', last4: '', fee: 99, renewMonth: 4, multipliers: [{ zh: 'IHG 26x', en: 'IHG 26x' }, { zh: '旅行/餐饮/加油 5x', en: 'Travel/Dining/Gas 5x' }, { zh: '其他 3x', en: 'Other 3x' }], note: { zh: '每年4月续费，50k 免房券 + 航司/餐饮/UA 额度', en: 'Renews Apr; 50k FNA & travel credits' } },
+      { id: 'me-hyatt', owner: 'me', bank: 'Chase', name: 'Chase World of Hyatt', art: 'hyatt', last4: '', fee: 95, renewMonth: 5, multipliers: [{ zh: 'Hyatt 9x', en: 'Hyatt 9x' }, { zh: '餐饮/机票/通勤/健身 2x', en: 'Dining/Air/Transit/Gym 2x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年5月续费，送 Cat 1-4 免房券', en: 'Renews May; Cat 1-4 Free Night' } },
+      { id: 'me-aeroplan', owner: 'me', bank: 'Chase', name: 'Chase Aeroplan', art: 'aeroplan', last4: '', fee: 95, renewMonth: 9, multipliers: [{ zh: '超市/餐饮/加航 3x', en: 'Grocery/Dining/AC 3x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年9月续费，每半年 $50 加航报销', en: 'Renews Sep; $50 semi-annual Air Canada credit' } },
+      { id: 'me-ua', owner: 'me', bank: 'Chase', name: 'Chase United Explorer', art: 'united', last4: '', fee: 95, renewMonth: 3, multipliers: [{ zh: 'UA/餐饮/酒店 2x', en: 'UA/Dining/Hotel 2x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年3月续费，含 2 张 Club 券及酒店/JSX/租车报销', en: 'Renews Mar; 2 Club passes & travel credits' } },
+      { id: 'me-ink', owner: 'me', bank: 'Chase', name: 'Chase Ink Business Unlimited', art: 'ink', last4: '', fee: 0, renewMonth: 0, multipliers: [{ zh: '全类别 1.5x', en: 'All Purchases 1.5x' }], note: { zh: '免年费，每月 $20 Instacart', en: 'No annual fee; $20/mo Instacart' } },
+      { id: 'me-cfu', owner: 'me', bank: 'Chase', name: 'Chase Freedom Unlimited', art: 'freedom', last4: '', fee: 0, renewMonth: 0, multipliers: [{ zh: '餐饮/药店 3x', en: 'Dining/Drugstore 3x' }, { zh: '其他 1.5x', en: 'Other 1.5x' }], note: { zh: '免年费万能卡', en: 'No-fee everyday UR card' } },
+      { id: 'me-aspire', owner: 'me', bank: 'American Express', name: 'Amex Hilton Honors Aspire', art: 'aspire', last4: '', fee: 550, renewMonth: 10, multipliers: [{ zh: 'Hilton 14x', en: 'Hilton 14x' }, { zh: '机票/租车/美国餐饮 7x', en: 'Air/Car/US Dining 7x' }, { zh: '其他 3x', en: 'Other 3x' }], note: { zh: '每年10月续费，不限等级免房券 + $400 Resort + $200 航司', en: 'Renews Oct; Uncapped FNC, $400 Resort, $200 Flight' } },
+      { id: 'me-bonvoy', owner: 'me', bank: 'American Express', name: 'Amex Marriott Bonvoy', art: 'bonvoy', last4: '', fee: 95, renewMonth: 7, multipliers: [{ zh: 'Marriott 6x', en: 'Marriott 6x' }, { zh: '美国餐饮/加油/话费 4x', en: 'US Dining/Gas/Wireless 4x' }, { zh: '其他 2x', en: 'Other 2x' }], note: { zh: '每年7月续费，送 35k 免房券', en: 'Renews Jul; 35k Free Night Award' } },
+      { id: 'me-alaska', owner: 'me', bank: 'Bank of America', name: 'BofA Alaska Airlines Visa', art: 'alaska', last4: '', fee: 95, renewMonth: 11, multipliers: [{ zh: 'Alaska 3x', en: 'Alaska 3x' }, { zh: '加油/通勤/有线 2x', en: 'Gas/Transit/Cable 2x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年11月续费，免费托运与同行票', en: 'Renews Nov; Free bag & companion fare' } },
+      // Spouse (4 cards)
+      { id: 'wife-csr', owner: 'spouse', bank: 'Chase', name: 'Chase Sapphire Reserve', art: 'csr', last4: '', fee: 795, renewMonth: 8, multipliers: [{ zh: 'Chase Travel 8x', en: 'Portal 8x' }, { zh: '餐饮/旅行 3x', en: 'Dining/Travel 3x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年8月续费，含 $300 通用旅行报销', en: 'Renews Aug; $300 travel credit' } },
+      { id: 'wife-hyatt', owner: 'spouse', bank: 'Chase', name: 'Chase World of Hyatt', art: 'hyatt', last4: '', fee: 95, renewMonth: 6, multipliers: [{ zh: 'Hyatt 9x', en: 'Hyatt 9x' }, { zh: '餐饮/机票/通勤/健身 2x', en: 'Dining/Air/Transit/Gym 2x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年6月续费，送 Cat 1-4 免房券', en: 'Renews Jun; Cat 1-4 Free Night' } },
+      { id: 'wife-aeroplan', owner: 'spouse', bank: 'Chase', name: 'Chase Aeroplan', art: 'aeroplan', last4: '', fee: 95, renewMonth: 9, multipliers: [{ zh: '超市/餐饮/加航 3x', en: 'Grocery/Dining/AC 3x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '每年9月续费，每半年 $50 加航报销', en: 'Renews Sep; $50 semi-annual Air Canada credit' } },
+      { id: 'wife-cff', owner: 'spouse', bank: 'Chase', name: 'Chase Freedom Flex', art: 'freedom', last4: '', fee: 0, renewMonth: 0, multipliers: [{ zh: '季度轮换 5x', en: 'Rotating 5x' }, { zh: '餐饮/药店 3x', en: 'Dining/Drugstore 3x' }, { zh: '其他 1x', en: 'Other 1x' }], note: { zh: '免年费，每季度激活 5x 轮换类别', en: 'No-fee; activate quarterly 5x categories' } }
     ];
 
-    // =========================================================================
-    // 3. Pre-loaded 2026-2027 Benefits Checklist
-    // =========================================================================
     const INITIAL_BENEFITS = [
       // Monthly
-      { id: 'ben-me-csr-dd', cardId: 'me-csr', cycle: 'monthly', amount: 35, title: { zh: 'DoorDash 餐饮+杂货券', en: 'DoorDash Dining + Grocery' }, tip: { zh: '每月 $15 餐厅券 + 2张 $10 杂货券，月底作废。', en: '$15 restaurant + two $10 grocery promos monthly.' } },
-      { id: 'ben-wife-csr-dd', cardId: 'wife-csr', cycle: 'monthly', amount: 35, title: { zh: 'DoorDash 餐饮+杂货券', en: 'DoorDash Dining + Grocery' }, tip: { zh: '每月 $15 餐厅券 + 2张 $10 杂货券，月底作废。', en: '$15 restaurant + two $10 grocery promos monthly.' } },
-      { id: 'ben-me-csr-lyft', cardId: 'me-csr', cycle: 'monthly', amount: 10, title: { zh: 'Lyft 乘车抵扣', en: 'Lyft Monthly Credit' }, tip: { zh: 'Lyft App 内自动抵扣，需使用你的 CSR 付款。', en: 'Auto-applies in Lyft app when paying with CSR.' } },
-      { id: 'ben-wife-csr-lyft', cardId: 'wife-csr', cycle: 'monthly', amount: 10, title: { zh: 'Lyft 乘车抵扣', en: 'Lyft Monthly Credit' }, tip: { zh: 'Lyft App 内自动抵扣，需使用太太 CSR 付款。', en: 'Auto-applies in Lyft app when paying with Spouse CSR.' } },
-      { id: 'ben-me-csr-pelo', cardId: 'me-csr', cycle: 'monthly', amount: 10, title: { zh: 'Peloton 会员报销', en: 'Peloton Membership Credit' }, tip: { zh: '需先在 Chase 福利页激活，报销月费。', en: 'Activate in Chase app first; covers Peloton membership.' } },
-      { id: 'ben-wife-csr-pelo', cardId: 'wife-csr', cycle: 'monthly', amount: 10, title: { zh: 'Peloton 会员报销', en: 'Peloton Membership Credit' }, tip: { zh: '需先在 Chase 福利页激活，报销月费。', en: 'Activate in Chase app first; covers Peloton membership.' } },
-      { id: 'ben-me-ink-inst', cardId: 'me-ink', cycle: 'monthly', amount: 20, title: { zh: 'Instacart 商业版抵用券', en: 'Instacart Business Credit' }, tip: { zh: '一单一卡直接刷实体卡号（禁 Apple Pay），推荐 Pickup。', en: 'Pay directly with card number (no Apple Pay); pickup saves fees.' } },
-      { id: 'ben-me-ua-inst', cardId: 'me-ua', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 月度抵用券', en: 'Instacart Monthly Credit' }, tip: { zh: '一单一卡直接刷实体卡号，月底清零。', en: 'One card per order; expires at month end.' } },
-      { id: 'ben-me-ua-ride', cardId: 'me-ua', cycle: 'monthly', amount: 5, title: { zh: '网约车 (Rideshare) 报销', en: 'Rideshare Monthly Credit' }, tip: { zh: '需先在 Chase App 报名激活，每月打车报销 $5。', en: 'Enroll in Chase app first; $5/mo on eligible rideshare.' } },
-      { id: 'ben-me-ihg-inst', cardId: 'me-ihg', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 月度抵用券', en: 'Instacart Monthly Credit' }, tip: { zh: '一单一卡直接刷实体卡号，月底清零。', en: 'One card per order; expires at month end.' } },
-      { id: 'ben-me-hyatt-inst', cardId: 'me-hyatt', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 月度抵用券', en: 'Instacart Monthly Credit' }, tip: { zh: '一单一卡直接刷实体卡号，月底清零。', en: 'One card per order; expires at month end.' } },
-      { id: 'ben-wife-hyatt-inst', cardId: 'wife-hyatt', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 月度抵用券', en: 'Instacart Monthly Credit' }, tip: { zh: '建议绑定太太独立 Instacart 账号。', en: 'Best used on Spouse\'s separate Instacart account.' } },
-      { id: 'ben-me-ap-inst', cardId: 'me-aeroplan', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 月度抵用券', en: 'Instacart Monthly Credit' }, tip: { zh: '一单一卡直接刷实体卡号，月底清零。', en: 'One card per order; expires at month end.' } },
-      { id: 'ben-wife-ap-inst', cardId: 'wife-aeroplan', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 月度抵用券', en: 'Instacart Monthly Credit' }, tip: { zh: '建议绑定太太独立 Instacart 账号。', en: 'Best used on Spouse\'s separate Instacart account.' } },
-
+      { id: 'b-m-csr-dd', cardId: 'me-csr', cycle: 'monthly', amount: 35, title: { zh: 'DoorDash $15 餐厅 + 2×$10 杂货券', en: 'DoorDash $15 Restaurant + 2x$10 Grocery' }, tip: { zh: '需用 DashPass 结账，不可叠加', en: 'Requires DashPass checkout; non-stackable' } },
+      { id: 'b-w-csr-dd', cardId: 'wife-csr', cycle: 'monthly', amount: 35, title: { zh: 'DoorDash $15 餐厅 + 2×$10 杂货券', en: 'DoorDash $15 Restaurant + 2x$10 Grocery' }, tip: { zh: '太太账号独立核销', en: 'Redeem via spouse DoorDash account' } },
+      { id: 'b-m-csr-lyft', cardId: 'me-csr', cycle: 'monthly', amount: 10, title: { zh: 'Lyft 每月 $10 乘车抵扣', en: 'Lyft $10 Monthly Ride Credit' }, tip: { zh: 'Lyft App 开启自动抵扣', en: 'Enable auto-apply in Lyft App' } },
+      { id: 'b-w-csr-lyft', cardId: 'wife-csr', cycle: 'monthly', amount: 10, title: { zh: 'Lyft 每月 $10 乘车抵扣', en: 'Lyft $10 Monthly Ride Credit' }, tip: { zh: 'Lyft App 开启自动抵扣', en: 'Enable auto-apply in Lyft App' } },
+      { id: 'b-m-csr-pelo', cardId: 'me-csr', cycle: 'monthly', amount: 10, title: { zh: 'Peloton 会员订阅报销', en: 'Peloton Membership Credit' }, tip: { zh: '需先在 Chase 福利页激活', en: 'Activate in Chase Benefits first' } },
+      { id: 'b-w-csr-pelo', cardId: 'wife-csr', cycle: 'monthly', amount: 10, title: { zh: 'Peloton 会员订阅报销', en: 'Peloton Membership Credit' }, tip: { zh: '需先在 Chase 福利页激活', en: 'Activate in Chase Benefits first' } },
+      { id: 'b-m-ink-ic', cardId: 'me-ink', cycle: 'monthly', amount: 20, title: { zh: 'Instacart 每月 $20 抵用券', en: 'Instacart $20 Monthly Credit' }, tip: { zh: '一单一卡直接刷卡号，不可用 Apple Pay', en: 'Pay with card directly (no Apple Pay); Pickup saves fees' } },
+      { id: 'b-m-ua-ic', cardId: 'me-ua', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 每月 $10 抵用券', en: 'Instacart $10 Monthly Credit' }, tip: { zh: '直接刷实体卡号', en: 'Pay directly with card number' } },
+      { id: 'b-m-ihg-ic', cardId: 'me-ihg', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 每月 $10 抵用券', en: 'Instacart $10 Monthly Credit' }, tip: { zh: '直接刷实体卡号', en: 'Pay directly with card number' } },
+      { id: 'b-m-hyatt-ic', cardId: 'me-hyatt', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 每月 $10 抵用券', en: 'Instacart $10 Monthly Credit' }, tip: { zh: '直接刷实体卡号', en: 'Pay directly with card number' } },
+      { id: 'b-m-ac-ic', cardId: 'me-aeroplan', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 每月 $10 抵用券', en: 'Instacart $10 Monthly Credit' }, tip: { zh: '直接刷实体卡号', en: 'Pay directly with card number' } },
+      { id: 'b-w-hyatt-ic', cardId: 'wife-hyatt', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 每月 $10 抵用券', en: 'Instacart $10 Monthly Credit' }, tip: { zh: '建议绑太太独立 Instacart 账号', en: 'Use spouse Instacart account' } },
+      { id: 'b-w-ac-ic', cardId: 'wife-aeroplan', cycle: 'monthly', amount: 10, title: { zh: 'Instacart 每月 $10 抵用券', en: 'Instacart $10 Monthly Credit' }, tip: { zh: '直接刷实体卡号', en: 'Pay directly with card number' } },
+      { id: 'b-m-ua-ride', cardId: 'me-ua', cycle: 'monthly', amount: 5, title: { zh: '网约车 (Rideshare) 每月 $5 报销', en: 'Rideshare $5 Monthly Credit' }, tip: { zh: '需先在 Chase App 报名激活', en: 'Enroll in Chase App first' } },
       // Quarterly
-      { id: 'ben-me-aspire-air', cardId: 'me-aspire', cycle: 'quarterly', amount: 50, title: { zh: '航司机票报销 ($50/季)', en: 'Quarterly Flight Credit ($50)' }, tip: { zh: '3/31、6/30、9/30、12/31 截止，买机票或充 United TravelBank。', en: 'Buy flights directly or load United TravelBank before quarter end.' } },
-      { id: 'ben-me-ihg-fb', cardId: 'me-ihg', cycle: 'quarterly', amount: 25, title: { zh: 'IHG 酒店餐饮券 ($25/季)', en: 'IHG Hotel F&B Credit ($25)' }, tip: { zh: '自动存入 IHG 账户，入住挂房账餐饮抵扣。', en: 'Auto-deposited into IHG account for on-property dining.' } },
-
+      { id: 'b-m-aspire-air', cardId: 'me-aspire', cycle: 'quarterly', amount: 50, title: { zh: '航司报销 $50 / 季度', en: '$50 Quarterly Flight Credit' }, tip: { zh: '直接买机票或充 United TravelBank', en: 'Direct airline purchase or United TravelBank' } },
+      { id: 'b-m-ihg-fb', cardId: 'me-ihg', cycle: 'quarterly', amount: 25, title: { zh: 'IHG 酒店餐饮券 $25 / 季度', en: '$25 Quarterly IHG F&B Credit' }, tip: { zh: '自动存入 IHG 账户，入住挂房账使用', en: 'Auto-loaded to IHG account; charge to room' } },
       // Semi-Annual
-      { id: 'ben-me-csr-dining', cardId: 'me-csr', cycle: 'semiannual', amount: 150, title: { zh: 'Exclusive Tables 餐饮报销', en: 'Exclusive Tables Dining Credit' }, tip: { zh: '1–6月 $150 + 7–12月 $150，OpenTable 指定合作餐厅刷卡。', en: '$150 Jan–Jun & $150 Jul–Dec at eligible OpenTable restaurants.' } },
-      { id: 'ben-wife-csr-dining', cardId: 'wife-csr', cycle: 'semiannual', amount: 150, title: { zh: 'Exclusive Tables 餐饮报销', en: 'Exclusive Tables Dining Credit' }, tip: { zh: '1–6月 $150 + 7–12月 $150，OpenTable 指定合作餐厅刷卡。', en: '$150 Jan–Jun & $150 Jul–Dec at eligible OpenTable restaurants.' } },
-      { id: 'ben-me-csr-stubhub', cardId: 'me-csr', cycle: 'semiannual', amount: 150, title: { zh: 'StubHub / viagogo 票务报销', en: 'StubHub / viagogo Credit' }, tip: { zh: '先在 Chase App 激活！6/30 或 12/31 前购票入账即可。', en: 'Activate in Chase app first! Purchase date counts.' } },
-      { id: 'ben-wife-csr-stubhub', cardId: 'wife-csr', cycle: 'semiannual', amount: 150, title: { zh: 'StubHub / viagogo 票务报销', en: 'StubHub / viagogo Credit' }, tip: { zh: '先激活！支持与主卡人分卡支付拆单买票。', en: 'Activate first! Supports split payment with Mine CSR.' } },
-      { id: 'ben-me-ap-ac', cardId: 'me-aeroplan', cycle: 'semiannual', amount: 50, title: { zh: 'Air Canada 加航报销 ($50/半年)', en: 'Air Canada Credit ($50/half)' }, tip: { zh: '买加航机票/税费，或订可退 Flex 舱位退入 AC Wallet。', en: 'Book AC flight/taxes, or refundable Flex fare to AC Wallet.' } },
-      { id: 'ben-wife-ap-ac', cardId: 'wife-aeroplan', cycle: 'semiannual', amount: 50, title: { zh: 'Air Canada 加航报销 ($50/半年)', en: 'Air Canada Credit ($50/half)' }, tip: { zh: '用太太账号与卡片单独操作。', en: 'Use Spouse\'s Aeroplan account and card separately.' } },
-      { id: 'ben-me-aspire-resort', cardId: 'me-aspire', cycle: 'semiannual', amount: 200, title: { zh: 'Hilton Resort 度假村报销', en: 'Hilton Resort Credit ($200)' }, tip: { zh: '1–6月 $200 + 7–12月 $200，限官网指定 Resort 到店付款。', en: '$200 Jan–Jun & $200 Jul–Dec at eligible Hilton Resorts.' } },
-      { id: 'ben-me-ihg-ua', cardId: 'me-ihg', cycle: 'semiannual', amount: 25, title: { zh: 'United TravelBank 充值', en: 'United TravelBank ($25/half)' }, tip: { zh: '需先在 IHG 官网/App 绑定 UA 账号，每半年自动到账 $25。', en: 'Link IHG & MileagePlus accounts; auto-deposited twice a year.' } },
-
-      // Calendar Year
-      { id: 'ben-me-csr-select', cardId: 'me-csr', cycle: 'annual', amount: 250, onlyYear: 2026, title: { zh: 'Select 酒店报销 (⚠️仅2026年)', en: 'Select Hotels Credit (⚠️ 2026 Only)' }, tip: { zh: '2026/12/31 永久截止！Chase Travel 预付连住 2 晚+。', en: 'Ends permanently Dec 31, 2026! Prepaid 2+ nights via Chase Travel.' } },
-      { id: 'ben-wife-csr-select', cardId: 'wife-csr', cycle: 'annual', amount: 250, onlyYear: 2026, title: { zh: 'Select 酒店报销 (⚠️仅2026年)', en: 'Select Hotels Credit (⚠️ 2026 Only)' }, tip: { zh: '2026/12/31 永久截止！Chase Travel 预付连住 2 晚+。', en: 'Ends permanently Dec 31, 2026! Prepaid 2+ nights via Chase Travel.' } },
-      { id: 'ben-me-csr-edit', cardId: 'me-csr', cycle: 'annual', amount: 500, title: { zh: 'The Edit 豪华酒店报销 ($250×2)', en: 'The Edit Hotels Credit ($250×2)' }, tip: { zh: '自然年内有效，Chase Travel 预订 The Edit 预付连住 2 晚+。', en: 'Up to $250 twice per calendar year on prepaid 2+ night stays.' } },
-      { id: 'ben-wife-csr-edit', cardId: 'wife-csr', cycle: 'annual', amount: 500, title: { zh: 'The Edit 豪华酒店报销 ($250×2)', en: 'The Edit Hotels Credit ($250×2)' }, tip: { zh: '自然年内有效，Chase Travel 预订 The Edit 预付连住 2 晚+。', en: 'Up to $250 twice per calendar year on prepaid 2+ night stays.' } },
-      { id: 'ben-me-ritz-air', cardId: 'me-ritz', cycle: 'annual', amount: 300, title: { zh: '年度航空杂费报销', en: 'Annual Airline Incidental Credit' }, tip: { zh: '12/31 前选座/行李/升舱入账后发 Secure Message 找客服报销。', en: 'Message Chase after seat/bag/upgrade fee posts before Dec 31.' } },
-      { id: 'ben-me-ritz-club', cardId: 'me-ritz', cycle: 'annual', amount: 150, title: { zh: '3张行政酒廊升级券 (估值)', en: '3x Club Level Upgrades (Est.)' }, tip: { zh: '预订指定付费房价时致电酒店使用，每自然年 3 张。', en: 'Call hotel when booking eligible paid rates; 3 per calendar year.' } },
-      { id: 'ben-me-aspire-clear', cardId: 'me-aspire', cycle: 'annual', amount: 219, title: { zh: 'CLEAR Plus 快速安检报销', en: 'CLEAR Plus Annual Credit' }, tip: { zh: '刷该卡支付 CLEAR+ 年费自动报销。', en: 'Auto-reimbursed when paying CLEAR+ renewal with Aspire.' } },
-      { id: 'ben-me-ihg-flight', cardId: 'me-ihg', cycle: 'annual', amount: 100, title: { zh: '航司官网消费满减报销', en: 'Airline Spend Credit ($100)' }, tip: { zh: '12/31 前在航司官网直接购票满 $250 触发 $100 报销。', en: 'Spend $250+ directly with airlines per calendar year for $100 back.' } },
-
+      { id: 'b-m-csr-table', cardId: 'me-csr', cycle: 'semiannual', amount: 150, title: { zh: 'Exclusive Tables 餐饮报销', en: 'Exclusive Tables $150 Dining Credit' }, tip: { zh: 'OpenTable 指定合作餐厅刷卡', en: 'Dine at eligible OpenTable Exclusive Tables' } },
+      { id: 'b-w-csr-table', cardId: 'wife-csr', cycle: 'semiannual', amount: 150, title: { zh: 'Exclusive Tables 餐饮报销', en: 'Exclusive Tables $150 Dining Credit' }, tip: { zh: 'OpenTable 指定合作餐厅刷卡', en: 'Dine at eligible OpenTable Exclusive Tables' } },
+      { id: 'b-m-csr-stub', cardId: 'me-csr', cycle: 'semiannual', amount: 150, title: { zh: 'StubHub / viagogo 票务报销', en: 'StubHub / viagogo $150 Credit' }, tip: { zh: '需先激活，半年底前购票入账即可', en: 'Activate first; charge must post before period end' } },
+      { id: 'b-w-csr-stub', cardId: 'wife-csr', cycle: 'semiannual', amount: 150, title: { zh: 'StubHub / viagogo 票务报销', en: 'StubHub / viagogo $150 Credit' }, tip: { zh: '可与主卡人分卡支付拆单', en: 'Can split payment across cards' } },
+      { id: 'b-m-ac-50', cardId: 'me-aeroplan', cycle: 'semiannual', amount: 50, title: { zh: 'Air Canada 机票报销 $50 USD', en: 'Air Canada $50 Semi-Annual Credit' }, tip: { zh: '买加航机票或 Flex 舱退入 AC Wallet', en: 'Direct Air Canada ticket or refundable Flex to AC Wallet' } },
+      { id: 'b-w-ac-50', cardId: 'wife-aeroplan', cycle: 'semiannual', amount: 50, title: { zh: 'Air Canada 机票报销 $50 USD', en: 'Air Canada $50 Semi-Annual Credit' }, tip: { zh: '使用太太独立账号及卡片操作', en: 'Use spouse Aeroplan account & card' } },
+      { id: 'b-m-aspire-res', cardId: 'me-aspire', cycle: 'semiannual', amount: 200, title: { zh: 'Hilton Resort 度假村报销', en: 'Hilton Resort $200 Credit' }, tip: { zh: '限指定 Resort 列表酒店，到店付款', en: 'Eligible Hilton Resorts only; pay at property' } },
+      { id: 'b-m-ihg-ua', cardId: 'me-ihg', cycle: 'semiannual', amount: 25, title: { zh: 'United TravelBank $25 / 半年', en: 'United TravelBank $25 Credit' }, tip: { zh: '需先在 IHG 官网绑定 UA 账号', en: 'Link UA account on IHG portal first' } },
+      // Calendar Year (12/31)
+      { id: 'b-m-csr-select', cardId: 'me-csr', cycle: 'annual', amount: 250, only2026: true, title: { zh: 'Select 酒店报销 (⚠️ 2026年底永久截止)', en: 'Select Hotels $250 (⚠️ Ends Dec 31, 2026)' }, tip: { zh: 'Chase Travel 预付连住 2 晚+，2027年取消', en: '2+ night prepaid stay via Chase Travel; discontinued in 2027' } },
+      { id: 'b-w-csr-select', cardId: 'wife-csr', cycle: 'annual', amount: 250, only2026: true, title: { zh: 'Select 酒店报销 (⚠️ 2026年底永久截止)', en: 'Select Hotels $250 (⚠️ Ends Dec 31, 2026)' }, tip: { zh: 'Chase Travel 预付连住 2 晚+，2027年取消', en: '2+ night prepaid stay via Chase Travel; discontinued in 2027' } },
+      { id: 'b-m-csr-edit', cardId: 'me-csr', cycle: 'annual', amount: 500, title: { zh: 'The Edit 酒店报销 (最高 $250×2)', en: 'The Edit Hotel Credit (Up to $250x2)' }, tip: { zh: 'Chase Travel 预订 The Edit 连住 2 晚+', en: 'Prepaid 2+ night The Edit stay via Chase Travel' } },
+      { id: 'b-w-csr-edit', cardId: 'wife-csr', cycle: 'annual', amount: 500, title: { zh: 'The Edit 酒店报销 (最高 $250×2)', en: 'The Edit Hotel Credit (Up to $250x2)' }, tip: { zh: 'Chase Travel 预订 The Edit 连住 2 晚+', en: 'Prepaid 2+ night The Edit stay via Chase Travel' } },
+      { id: 'b-m-ritz-air', cardId: 'me-ritz', cycle: 'annual', amount: 300, title: { zh: '航空杂费报销 $300 / 自然年', en: '$300 Airline Incidental Credit' }, tip: { zh: '选座/行李/升舱入账后发 Secure Message 报销', en: 'Send Secure Message after seat/bag/upgrade posts' } },
+      { id: 'b-m-aspire-clear', cardId: 'me-aspire', cycle: 'annual', amount: 219, title: { zh: 'CLEAR Plus 快速安检报销', en: 'CLEAR Plus $219 Annual Credit' }, tip: { zh: '刷该卡自动报销会费', en: 'Auto-reimbursed when billed to card' } },
+      { id: 'b-m-ihg-air', cardId: 'me-ihg', cycle: 'annual', amount: 100, title: { zh: '航司满 $250 减 $100 报销', en: '$100 Airline Credit (Spend $250+)' }, tip: { zh: '航司官网直接购票累计满 $250 触发', en: 'Direct airline purchases totaling $250+' } },
       // Cardmember Year
-      { id: 'ben-me-csr-travel', cardId: 'me-csr', cycle: 'anniversary', amount: 300, title: { zh: '通用旅行自动报销 (1月续费重置)', en: 'Annual Travel Credit (Renews Jan)' }, tip: { zh: '你的 CSR 每年 1 月续费，在 1 月账单日前刷满机票/酒店/停车。', en: 'Auto-applies to travel; resets on your January statement date.' } },
-      { id: 'ben-wife-csr-travel', cardId: 'wife-csr', cycle: 'anniversary', amount: 300, title: { zh: '通用旅行自动报销 (8月续费重置)', en: 'Annual Travel Credit (Renews Aug)' }, tip: { zh: '太太的 CSR 每年 8 月续费，有效至次年 8 月账单日。', en: 'Auto-applies to travel; resets on Spouse\'s August statement date.' } },
-      { id: 'ben-me-ua-hotels', cardId: 'me-ua', cycle: 'anniversary', amount: 100, title: { zh: 'UA Hotels 酒店报销 ($50×2)', en: 'UA Hotels Credit ($50×2)' }, tip: { zh: '需走 United Hotels 专属渠道预订，按持卡周年重置。', en: 'Book via United Hotels portal; resets each cardmember year.' } },
-      { id: 'ben-me-ua-jsx', cardId: 'me-ua', cycle: 'anniversary', amount: 100, title: { zh: 'JSX 航司报销', en: 'JSX Flight Credit' }, tip: { zh: '直接购买 JSX 航班自动报销最高 $100。', en: 'Up to $100/yr statement credit on JSX flights.' } },
-      { id: 'ben-me-ua-car', cardId: 'me-ua', cycle: 'anniversary', amount: 50, title: { zh: 'Avis / Budget 租车返现 ($25×2)', en: 'Avis/Budget Rental ($25×2)' }, tip: { zh: '通过 United 租车平台预订返还 UA TravelBank。', en: 'Earn $25 UA TravelBank twice/yr via cars.united.com.' } },
-      { id: 'ben-me-ua-club', cardId: 'me-ua', cycle: 'anniversary', amount: 100, title: { zh: '2张 United Club 贵宾厅券 (估值)', en: '2x United Club Passes (Est.)' }, tip: { zh: '缴年费后自动存入 UA App 钱包，有效期 1 年。', en: 'Deposited into UA app wallet upon renewal; valid 1 year.' } },
-
-      // 6 Free Night Certificates
-      { id: 'ben-me-ritz-fn', cardId: 'me-ritz', cycle: 'freenight', amount: 500, title: { zh: 'Ritz 85k 免房券 (估值)', en: 'Ritz 85k Free Night (Est.)' }, tip: { zh: '缴年费后发放，1年有效，最多自贴 25k 分。', en: 'Valid 1 year; top off up to 25k Marriott points.' } },
-      { id: 'ben-me-aspire-fn', cardId: 'me-aspire', cycle: 'freenight', amount: 500, title: { zh: 'Hilton 不限等级免房券 (估值)', en: 'Hilton Unlimited Free Night (Est.)' }, tip: { zh: '华尔道夫/康莱德基础房通用，缴年费后发放。', en: 'Valid at almost any Hilton property worldwide.' } },
-      { id: 'ben-me-ihg-fn', cardId: 'me-ihg', cycle: 'freenight', amount: 250, title: { zh: 'IHG 50k 免房券 (估值)', en: 'IHG 50k Free Night (Est.)' }, tip: { zh: '可无限加 IHG 积分兑换更高等级酒店。', en: 'Valid 1 year; unlimited points top-off allowed.' } },
-      { id: 'ben-me-hyatt-fn', cardId: 'me-hyatt', cycle: 'freenight', amount: 250, title: { zh: '我的 Hyatt Cat 1–4 免房券 (估值)', en: 'Mine Hyatt Cat 1–4 FNA (Est.)' }, tip: { zh: '缴年费后发放，自发放日起 1 年有效。', en: 'Issued after renewal; valid 12 months.' } },
-      { id: 'ben-wife-hyatt-fn', cardId: 'wife-hyatt', cycle: 'freenight', amount: 250, title: { zh: '太太 Hyatt Cat 1–4 免房券 (估值)', en: 'Spouse Hyatt Cat 1–4 FNA (Est.)' }, tip: { zh: '可与主卡人免房券连订两晚度假。', en: 'Combine with Mine cert for a 2-night stay.' } },
-      { id: 'ben-me-bonvoy-fn', cardId: 'me-bonvoy', cycle: 'freenight', amount: 200, title: { zh: 'Amex Bonvoy 35k 免房券 (估值)', en: 'Amex Bonvoy 35k FNA (Est.)' }, tip: { zh: '缴年费后发放，最多自贴 15k 分。', en: 'Valid 1 year; top off up to 15k Marriott points.' } }
+      { id: 'b-m-csr-300', cardId: 'me-csr', cycle: 'anniversary', amount: 300, title: { zh: '通用旅行自动报销 (每年1月重置)', en: '$300 Travel Credit (Resets Jan)' }, tip: { zh: '你的 CSR 每年 1 月账单日重置，任何旅行消费自动抵扣', en: 'Resets every January statement; auto-applies to travel' } },
+      { id: 'b-w-csr-300', cardId: 'wife-csr', cycle: 'anniversary', amount: 300, title: { zh: '通用旅行自动报销 (每年8月重置)', en: '$300 Travel Credit (Resets Aug)' }, tip: { zh: '太太的 CSR 每年 8 月账单日重置', en: 'Resets every August statement; auto-applies to travel' } },
+      { id: 'b-m-ua-hotel', cardId: 'me-ua', cycle: 'anniversary', amount: 100, title: { zh: 'UA Hotels 报销 ($50×2)', en: 'UA Hotels Credit ($50x2)' }, tip: { zh: '需走 United Hotels 渠道预订', en: 'Book through United Hotels portal' } },
+      { id: 'b-m-ua-jsx', cardId: 'me-ua', cycle: 'anniversary', amount: 100, title: { zh: 'JSX 航司报销 $100', en: 'JSX $100 Flight Credit' }, tip: { zh: '持卡年内直接购买 JSX 机票', en: 'Direct JSX flight purchase per cardmember year' } },
+      { id: 'b-m-ua-car', cardId: 'me-ua', cycle: 'anniversary', amount: 50, title: { zh: 'Avis/Budget 租车返 $50 TravelBank', en: 'Avis/Budget $50 TravelBank' }, tip: { zh: '每次 $25×2，需走 United 租车渠道', en: '$25x2 via United Car Rental portal' } },
+      // 6 Free Night Awards
+      { id: 'b-m-ritz-fna', cardId: 'me-ritz', cycle: 'freenight', amount: 500, title: { zh: '85k 免房券 (估值 $500)', en: '85k Free Night Award (Est. $500)' }, tip: { zh: '最多可自贴 25k 分兑换 110k 酒店', en: 'Top off up to 25k pts for 110k property' } },
+      { id: 'b-m-aspire-fna', cardId: 'me-aspire', cycle: 'freenight', amount: 600, title: { zh: 'Hilton 不限等级免房券 (估值 $600)', en: 'Hilton Uncapped FNC (Est. $600)' }, tip: { zh: '平日/周末通用，适合 WA / Conrad', en: 'Valid any night; great for WA / Conrad' } },
+      { id: 'b-m-ihg-fna', cardId: 'me-ihg', cycle: 'freenight', amount: 250, title: { zh: 'IHG 50k 免房券 (估值 $250)', en: 'IHG 50k Free Night (Est. $250)' }, tip: { zh: '可无限加分兑换高阶酒店', en: 'Unlimited point top-off supported' } },
+      { id: 'b-m-hyatt-fna', cardId: 'me-hyatt', cycle: 'freenight', amount: 250, title: { zh: 'Hyatt Cat 1-4 免房券 (估值 $250)', en: 'Hyatt Cat 1-4 Free Night (Est. $250)' }, tip: { zh: '发放日起 1 年有效', en: 'Valid 12 months from issue date' } },
+      { id: 'b-w-hyatt-fna', cardId: 'wife-hyatt', cycle: 'freenight', amount: 250, title: { zh: '太太 Hyatt Cat 1-4 免房券 (估值 $250)', en: 'Spouse Hyatt Cat 1-4 FNC (Est. $250)' }, tip: { zh: '可与主卡人免房券连住合并使用', en: 'Combine with primary holder for 2-night stay' } },
+      { id: 'b-m-bonvoy-fna', cardId: 'me-bonvoy', cycle: 'freenight', amount: 200, title: { zh: 'Marriott 35k 免房券 (估值 $200)', en: 'Marriott 35k FNA (Est. $200)' }, tip: { zh: '最多可自贴 15k 分兑换 50k 酒店', en: 'Top off up to 15k pts for 50k hotel' } }
     ];
 
-    // =========================================================================
-    // 4. Spend Scenarios for Tab 4 ("Best Card")
-    // =========================================================================
     const SPEND_SCENARIOS = [
       {
-        id: 'dining', icon: '🍽️', label: { zh: '餐饮', en: 'Dining' },
+        id: 'dining', icon: '🍽️', label: { zh: '餐饮美食', en: 'Dining' },
         recs: [
-          { cardId: 'me-csr', rate: { zh: '餐饮 3x UR', en: '3x UR Points' }, reason: { zh: 'UR 高价值点数且全球无境外手续费（太太 CSR 同等）。', en: 'High-value UR points with no foreign transaction fees.' } },
-          { cardId: 'me-aspire', rate: { zh: '美国餐饮 7x Hilton', en: '7x Hilton (US)' }, reason: { zh: '美国境内餐厅 7x 希尔顿积分，补分首选。', en: '7x Hilton points at U.S. restaurants.' } },
-          { cardId: 'me-aeroplan', rate: { zh: '餐饮 3x Aeroplan', en: '3x Aeroplan' }, reason: { zh: '加航高价值里程，同时计入精英会籍消费。', en: 'Valuable Aeroplan miles plus status spend credit.' } }
+          { cardId: 'me-csr', rate: { zh: '3x UR (~6%)', en: '3x UR (~6%)' }, reason: { zh: '全球餐饮无 FTF，UR 积分转 Hyatt 价值最高。', en: 'No FTF worldwide; UR points transfer 1:1 to Hyatt.' } },
+          { cardId: 'me-aspire', rate: { zh: '7x Hilton (~3.5%)', en: '7x Hilton (~3.5%)' }, reason: { zh: '美国境内餐厅 7x 希尔顿积分，适合凑房晚/积希尔顿分。', en: '7x at U.S. restaurants when building Hilton balance.' } },
+          { cardId: 'me-aeroplan', rate: { zh: '3x Aeroplan (~4.8%)', en: '3x Aeroplan (~4.8%)' }, reason: { zh: '加航星盟里程兑换回国/跨洋商务舱极佳。', en: 'Great for Star Alliance business class redemptions.' } }
         ]
       },
       {
-        id: 'flights', icon: '✈️', label: { zh: '机票', en: 'Flights' },
+        id: 'grocery', icon: '🛒', label: { zh: '日常超市', en: 'Groceries' },
         recs: [
-          { cardId: 'me-csr', rate: { zh: '旅行 4x / Portal 8x', en: '4x Travel / 8x Portal' }, reason: { zh: '顶级延误险与取消险，买机票主力卡。', en: 'Top-tier trip delay & cancellation protection.' } },
-          { cardId: 'me-aspire', rate: { zh: '机票 7x + $50/季报销', en: '7x + $50/qtr Credit' }, reason: { zh: '每季度前 $50 优先刷 Aspire 触发季度航司报销。', en: 'Put the first $50/quarter here to trigger flight credit.' } },
-          { cardId: 'me-alaska', rate: { zh: 'Alaska 3x + 免费托运', en: '3x Alaska + Free Bag' }, reason: { zh: '乘阿拉斯加航空刷此卡享免费托运与 3x 里程。', en: 'Free checked bag & 3x miles on Alaska Airlines.' } }
+          { cardId: 'me-aeroplan', rate: { zh: '3x Aeroplan (~4.8%)', en: '3x Aeroplan (~4.8%)' }, reason: { zh: '全卡包日常超市最高返点，无 FTF 全球超市通用。', en: 'Top grocery earner in your wallet; no FTF.' } },
+          { cardId: 'wife-cff', rate: { zh: '季度 5x UR', en: 'Quarterly 5x UR' }, reason: { zh: '若当季轮换包含超市，直接拿 5x UR (~10% 回报)。', en: 'When groceries are in the 5x rotating category.' } },
+          { cardId: 'me-ink', rate: { zh: '1.5x UR (~3%)', en: '1.5x UR (~3%)' }, reason: { zh: '无类别限制，适合 Target/Walmart 等非传统超市。', en: 'Solid fallback for Target/Walmart superstores.' } }
         ]
       },
       {
-        id: 'hotels', icon: '🏨', label: { zh: '酒店', en: 'Hotels' },
+        id: 'flights', icon: '✈️', label: { zh: '购买机票', en: 'Flights' },
         recs: [
-          { cardId: 'me-aspire', rate: { zh: 'Hilton 14x', en: '14x at Hilton' }, reason: { zh: '住希尔顿必刷，叠加钻石会籍回报极高，且触发 Resort 报销。', en: 'Unbeatable 14x + Diamond bonus; triggers Resort credit.' } },
-          { cardId: 'me-ihg', rate: { zh: 'IHG 26x', en: '26x at IHG' }, reason: { zh: '住 IHG 必刷 IHG Premier；住万豪刷 Ritz-Carlton (6x)。', en: 'Best for IHG stays; use Ritz-Carlton (6x) for Marriott.' } },
-          { cardId: 'me-hyatt', rate: { zh: 'Hyatt 9x', en: '9x at Hyatt' }, reason: { zh: '住凯悦刷 Hyatt 卡累计高额积分与定级房晚。', en: 'Earn 9x total at Hyatt plus qualifying night credits.' } }
+          { cardId: 'me-csr', rate: { zh: '3x-8x UR + 延误险', en: '3x-8x UR + Trip Delay' }, reason: { zh: '6 小时延误险行业顶级，Chase Travel 订票享 8x。', en: '6-hr trip delay protection; 8x via Chase Travel.' } },
+          { cardId: 'me-ritz', rate: { zh: '3x Marriott + 顶级险', en: '3x Marriott + Top Ins.' }, reason: { zh: '6 小时延误险与行李险，适合刷满 $300 航空杂费报销。', en: 'Elite travel protections; great for $300 airline credit.' } },
+          { cardId: 'me-aspire', rate: { zh: '7x Hilton (~3.5%)', en: '7x Hilton (~3.5%)' }, reason: { zh: '每季度前 $50 机票直接触发 $50 航司报销。', en: 'Triggers $50 quarterly flight credit first.' } }
         ]
       },
       {
-        id: 'groceries', icon: '🛒', label: { zh: '超市', en: 'Groceries' },
+        id: 'hotels', icon: '🏨', label: { zh: '酒店住宿', en: 'Hotels' },
         recs: [
-          { cardId: 'me-aeroplan', rate: { zh: '超市 3x Aeroplan', en: '3x Aeroplan' }, reason: { zh: '全卡组超市最高里程倍率（夫妻两张 Aeroplan 均适用）。', en: 'Highest airline earning on groceries in your wallet.' } },
-          { cardId: 'wife-bofa', rate: { zh: '超市 2% 返现', en: '2% Cash Back' }, reason: { zh: '太太的 BofA CCR 超市与批发俱乐部稳定 2% 返现。', en: 'Spouse\'s BofA CCR earns 2% at grocery stores & wholesale clubs.' } },
-          { cardId: 'me-ink', rate: { zh: '全部消费 1.5x UR', en: '1.5x UR Points' }, reason: { zh: '偏好灵活 UR 积分时刷 Ink Unlimited 或 CFU。', en: 'Flexible 1.5x UR (~3% value via Hyatt transfers).' } }
+          { cardId: 'me-aspire', rate: { zh: 'Hilton 14x + 钻卡', en: 'Hilton 14x + Diamond' }, reason: { zh: '住希尔顿必刷，享免费早餐/升房，Resort 触发半年 $200。', en: 'Must-use at Hilton; triggers $200 semi-annual Resort credit.' } },
+          { cardId: 'me-ihg', rate: { zh: 'IHG 26x', en: 'IHG 26x' }, reason: { zh: '住洲际系酒店综合 26x 积分，可叠加季度 $25 餐饮券。', en: '26x total at IHG; pairs with $25 quarterly F&B.' } },
+          { cardId: 'me-hyatt', rate: { zh: 'Hyatt 9x', en: 'Hyatt 9x' }, reason: { zh: '住凯悦首选，稳定积凯悦高价值积分。', en: 'Best card for paid Hyatt stays.' } }
         ]
       },
       {
-        id: 'gas', icon: '⛽', label: { zh: '加油/充电', en: 'Gas/EV' },
+        id: 'gas', icon: '⛽', label: { zh: '加油 / 充电', en: 'Gas & EV' },
         recs: [
-          { cardId: 'me-ihg', rate: { zh: '加油 5x IHG', en: '5x IHG Points' }, reason: { zh: 'IHG Premier 加油全年稳定 5x 积分。', en: 'Consistent 5x IHG points at gas stations year-round.' } },
-          { cardId: 'me-bonvoy', rate: { zh: '美国加油 3x 万豪', en: '3x Marriott (US)' }, reason: { zh: 'Amex Bonvoy 美国加油站稳定 3x 万豪积分。', en: '3x Marriott Bonvoy points at U.S. gas stations.' } },
-          { cardId: 'me-alaska', rate: { zh: '加油 2x Alaska', en: '2x Alaska Miles' }, reason: { zh: '阿拉斯加里程价值高，加油与充电稳定 2x。', en: 'High-value 2x Alaska miles on gas & EV charging.' } }
+          { cardId: 'me-ihg', rate: { zh: '5x IHG (~2.5%)', en: '5x IHG (~2.5%)' }, reason: { zh: '加油稳定 5x IHG 积分。', en: 'Consistent 5x IHG points at gas stations.' } },
+          { cardId: 'me-bonvoy', rate: { zh: '4x Marriott (~3.2%)', en: '4x Marriott (~3.2%)' }, reason: { zh: '美国加油站 4x 万豪积分，回报率更高。', en: '4x Marriott at U.S. gas stations.' } },
+          { cardId: 'me-alaska', rate: { zh: '2x Alaska (~3.2%)', en: '2x Alaska (~3.2%)' }, reason: { zh: '加油与 EV 充电均享 2x 高价值阿拉斯加里程。', en: '2x valuable Alaska miles on Gas & EV charging.' } }
         ]
       },
       {
-        id: 'transit', icon: '🚕', label: { zh: '打车/出行', en: 'Rideshare/Transit' },
+        id: 'transit', icon: '🚕', label: { zh: '打车 / 通勤', en: 'Transit / Uber' },
         recs: [
-          { cardId: 'me-csr', rate: { zh: 'Lyft 5x + $10/月', en: 'Lyft 5x + $10/mo' }, reason: { zh: '每月先用两张 CSR 的 $10 Lyft 抵扣，停车/过路费触发旅行报销。', en: 'Use $10/mo Lyft credit first; tolls trigger $300 travel credit.' } },
-          { cardId: 'me-ua', rate: { zh: '网约车 $5/月报销', en: '$5/mo Rideshare' }, reason: { zh: '激活后每月可触发 United Explorer $5 网约车报销。', en: 'Triggers your $5/mo United Explorer rideshare credit.' } },
-          { cardId: 'me-alaska', rate: { zh: '出行 2x Alaska', en: '2x Alaska Miles' }, reason: { zh: '本地交通、停车与通勤稳定 2x 阿拉斯加里程。', en: '2x Alaska miles on local transit and rideshare.' } }
+          { cardId: 'me-csr', rate: { zh: '3x UR + Lyft $10/月', en: '3x UR + $10/mo Lyft' }, reason: { zh: 'Lyft 每月先抵扣 $10，停车/高速/地铁全算 3x 旅行。', en: 'Use $10/mo Lyft credit first; 3x on transit & parking.' } },
+          { cardId: 'me-ua', rate: { zh: 'Rideshare $5/月', en: '$5/mo Rideshare' }, reason: { zh: '每月先用掉 $5 网约车报销。', en: 'Use $5 monthly rideshare credit first.' } },
+          { cardId: 'me-alaska', rate: { zh: '2x Alaska (~3.2%)', en: '2x Alaska (~3.2%)' }, reason: { zh: '本地交通与打车稳定 2x 里程。', en: '2x Alaska miles on local transit & rideshare.' } }
         ]
       },
       {
-        id: 'online', icon: '📦', label: { zh: '网购/日常', en: 'Online/General' },
+        id: 'costco', icon: '🏪', label: { zh: 'Costco 仓储', en: 'Costco' },
         recs: [
-          { cardId: 'wife-bofa', rate: { zh: '网购自选 3% 返现', en: '3% Online Shopping' }, reason: { zh: '把 BofA CCR 自选类别设为 Online Shopping，网购直拿 3%。', en: 'Set choice category to Online Shopping for 3% cash back.' } },
-          { cardId: 'me-ink', rate: { zh: '全部消费 1.5x UR', en: '1.5x UR Everywhere' }, reason: { zh: '无类别消费首选 1.5x UR，综合回报约 3%。', en: 'Best everyday UR earner for general non-bonused spend.' } },
-          { cardId: 'me-ritz', rate: { zh: '其他 2x + 购物延保', en: '2x + Purchase Protection' }, reason: { zh: '大件电子产品刷 Ritz 享顶级购物保护与延保。', en: 'Top-tier purchase & extended warranty protection.' } }
+          { cardId: 'me-ink', rate: { zh: '1.5x UR (Visa)', en: '1.5x UR (Visa)' }, reason: { zh: 'Costco 店内只收 Visa，1.5x UR (~3%) 是最佳无脑刷。', en: 'Costco requires Visa; 1.5x UR (~3%) is your best earner.' } },
+          { cardId: 'me-cfu', rate: { zh: '1.5x UR (Visa)', en: '1.5x UR (Visa)' }, reason: { zh: '个人卡 1.5x UR，免年费 Visa 通用。', en: 'Personal Visa earning 1.5x UR.' } },
+          { cardId: 'me-ritz', rate: { zh: '2x Marriott (Visa)', en: '2x Marriott (Visa)' }, reason: { zh: 'Visa Infinite 金属卡，2x 万豪积分。', en: 'Visa Infinite earning 2x Marriott.' } }
         ]
       },
       {
-        id: 'foreign', icon: '🌍', label: { zh: '境外无FTF', en: 'Foreign/No-FTF' },
+        id: 'general', icon: '🛍️', label: { zh: '网购 / 其他', en: 'Online / General' },
         recs: [
-          { cardId: 'me-csr', rate: { zh: '无 FTF + 餐饮 3x', en: 'No FTF + 3x Dining' }, reason: { zh: 'Visa 全球接受度最高，境外餐饮/旅行主力卡。', en: 'Visa accepted worldwide; top card for foreign dining & travel.' } },
-          { cardId: 'me-ritz', rate: { zh: '无 FTF + 其他 2x', en: 'No FTF + 2x All' }, reason: { zh: '境外无类别消费刷 Ritz 稳定 2x 且无货币转换费。', en: 'Solid 2x everywhere abroad with zero foreign transaction fees.' } },
-          { cardId: 'me-aeroplan', rate: { zh: '无 FTF + 超市/餐饮 3x', en: 'No FTF + 3x Groceries' }, reason: { zh: '在加拿大或海外逛超市/餐厅刷 Aeroplan 拿 3x 里程。', en: 'Great in Canada & abroad for 3x groceries and dining.' } }
+          { cardId: 'me-ink', rate: { zh: '1.5x UR (~3%)', en: '1.5x UR (~3%)' }, reason: { zh: '无类别限制万物 1.5x UR，最稳妥。', en: 'Best catch-all card earning 1.5x UR.' } },
+          { cardId: 'me-cfu', rate: { zh: '1.5x UR (~3%)', en: '1.5x UR (~3%)' }, reason: { zh: '个人万物 1.5x UR，无年费。', en: 'No-fee 1.5x UR everyday card.' } },
+          { cardId: 'me-aspire', rate: { zh: '3x Hilton (~1.5%)', en: '3x Hilton (~1.5%)' }, reason: { zh: '适合冲刺年度消费送额外免房券时使用。', en: 'Use if chasing Hilton annual spend FNC.' } }
         ]
       }
     ];
 
+    const PERIOD_OPTIONS = [
+      { value: '2026-12', zh: '2026年 12月 (Q4 / 下半年)', en: 'Dec 2026 (Q4 / H2)' },
+      { value: '2027-01', zh: '2027年 1月 (Q1 / 上半年)', en: 'Jan 2027 (Q1 / H1)' },
+      { value: '2027-02', zh: '2027年 2月 (Q1 / 上半年)', en: 'Feb 2027 (Q1 / H1)' },
+      { value: '2027-03', zh: '2027年 3月 (Q1 / 上半年)', en: 'Mar 2027 (Q1 / H1)' },
+      { value: '2027-04', zh: '2027年 4月 (Q2 / 上半年)', en: 'Apr 2027 (Q2 / H1)' },
+      { value: '2027-07', zh: '2027年 7月 (Q3 / 下半年)', en: 'Jul 2027 (Q3 / H2)' },
+      { value: '2027-08', zh: '2027年 8月 (Q3 / 下半年)', en: 'Aug 2027 (Q3 / H2)' }
+    ];
+
     const CYCLE_ORDER = ['monthly', 'quarterly', 'semiannual', 'annual', 'anniversary', 'freenight'];
 
-    const PERIOD_OPTIONS = [
-      { value: '2026-12', zh: '2026年 12月 (Q4/H2)', en: 'Dec 2026 (Q4/H2)' },
-      { value: '2027-01', zh: '2027年 1月 (Q1/H1)', en: 'Jan 2027 (Q1/H1)' },
-      { value: '2027-02', zh: '2027年 2月 (Q1/H1)', en: 'Feb 2027 (Q1/H1)' },
-      { value: '2027-03', zh: '2027年 3月 (Q1/H1)', en: 'Mar 2027 (Q1/H1)' },
-      { value: '2027-04', zh: '2027年 4月 (Q2/H1)', en: 'Apr 2027 (Q2/H1)' },
-      { value: '2027-06', zh: '2027年 6月 (Q2/H1)', en: 'Jun 2027 (Q2/H1)' },
-      { value: '2027-07', zh: '2027年 7月 (Q3/H2)', en: 'Jul 2027 (Q3/H2)' },
-      { value: '2027-12', zh: '2027年 12月 (Q4/H2)', en: 'Dec 2027 (Q4/H2)' }
-    ];
-
-    const FONT_MODES = [
-      { key: 'normal', labelKey: 'fontNormal', scale: 0.94 },
-      { key: 'large',  labelKey: 'fontLarge',  scale: 1.04 },
-      { key: 'xlarge', labelKey: 'fontXLarge', scale: 1.14 }
-    ];
-
     // =========================================================================
-    // 5. State, Safe Storage & Cloud Sync Config (Local-Only Token)
+    // 4. State, Backward-Compatible Storage & Cloud Sync Config
     // =========================================================================
     const STORAGE_KEY = 'cc_tracker_master_v2';
-    const LEGACY_KEYS = ['cc_manager_i18n_v3', 'cc_manager_v2', 'cc_manager_v1'];
-    const SECURITY_KEY = 'cc_manager_security_v1';
-    const SYNC_CFG_KEY = 'cc_tracker_sync_cfg';
-    const GIST_FILENAME = 'cc-tracker-data.json';
+    const LEGACY_KEYS = ['cc_tracker_v1', 'cc_butler_v1', 'cc_tracker_data', 'credit_card_tracker_v1'];
+    const SECURITY_KEY = 'cc_tracker_security_v2';
+    const CLOUD_SYNC_KEY = 'cc_tracker_cloud_sync_v1';
 
     let state = {
       schemaVersion: 2,
-      updatedAt: 0,
-      lastBackupAt: null,
       activeTab: 'cards',
       ownerFilter: 'all',
       benefitCycleFilter: 'all',
       hideCompleted: false,
       activeScenario: 'dining',
-      fontSizeMode: 'large',
-      langMode: 'auto',
       currentPeriod: '2026-12',
+      fontSize: 'large',
+      langMode: 'auto',
+      lastBackupAt: null,
+      updatedAt: Date.now(),
       cards: JSON.parse(JSON.stringify(INITIAL_CARDS)),
       benefits: JSON.parse(JSON.stringify(INITIAL_BENEFITS)),
       progress: {}
     };
-
-    let syncConfig = {
-      token: '',
-      gistId: '',
-      lastSyncedAt: ''
-    };
-
-    let syncStatus = 'idle'; // 'idle' | 'synced' | 'syncing' | 'error'
-    let syncSetupTab = 'create';
-    let autoPushTimer = null;
 
     let security = {
       enabled: false,
       pinHash: '',
       touchIdEnabled: false,
       credentialId: '',
-      autoLockDelay: 0
+      autoLockDelay: 60
     };
 
-    let activePartialBenefitId = null;
-    let resetConfirmPending = false;
-    let pendingImportData = null;
+    let cloudSync = {
+      token: '',
+      gistId: '',
+      lastSyncedAt: null,
+      status: 'idle' // idle | syncing | synced | error
+    };
+
+    let isUnlocked = true;
+    let hiddenAt = null;
     let lockMode = 'unlock';
     let pinBuffer = '';
     let tempFirstPin = '';
-    let isAppLocked = false;
-    let lastHiddenAt = 0;
+    let currentPartialBenefitId = null;
+    let pendingImportPayload = null;
+    let resetConfirmStep = false;
+    let autoPushTimer = null;
 
-    function getSystemLangRaw() {
-      try { return (navigator.languages && navigator.languages[0]) || navigator.language || 'en'; } catch (e) { return 'en'; }
-    }
-
+    // =========================================================================
+    // 5. Language Helpers
+    // =========================================================================
     function getLang() {
       if (state.langMode === 'zh' || state.langMode === 'en') return state.langMode;
-      return getSystemLangRaw().toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      const sys = (navigator.language || navigator.userLanguage || 'zh').toLowerCase();
+      return sys.startsWith('zh') ? 'zh' : 'en';
     }
 
     function t(key, vars = {}) {
       const lang = getLang();
-      let str = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+      let str = (I18N[lang] && I18N[lang][key]) || I18N.zh[key] || key;
       Object.keys(vars).forEach(k => {
         str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
       });
@@ -1210,63 +1354,38 @@
     }
 
     function L(val) {
-      if (val == null) return '';
+      if (!val) return '';
       if (typeof val === 'string') return val;
       const lang = getLang();
-      return val[lang] || val.en || val.zh || '';
+      return val[lang] || val.zh || val.en || '';
     }
 
     function formatRenewMonth(m) {
-      if (m === -1 || m === '无') return t('mNone');
-      const num = typeof m === 'number' ? m : parseInt(m, 10);
-      if (num >= 1 && num <= 12) return I18N[getLang()].months[num - 1];
-      return t('mPending');
+      const n = parseInt(m, 10);
+      if (!n || n < 1 || n > 12) return t('mPending');
+      return I18N[getLang()].months[n - 1];
     }
 
-    function getBucketKey(cycle, periodStr) {
-      const parts = (periodStr || '2026-12').split('-');
-      const y = Number(parts[0]) || 2026;
-      const m = Number(parts[1]) || 12;
-      if (cycle === 'monthly') return `${y}-${String(m).padStart(2, '0')}`;
-      if (cycle === 'quarterly') return `${y}-Q${Math.ceil(m / 3)}`;
-      if (cycle === 'semiannual') return `${y}-H${m <= 6 ? 1 : 2}`;
-      if (cycle === 'annual') return `${y}-YR`;
-      if (cycle === 'anniversary') return `${y}-ANNIV`;
-      return `${y}-FN`;
-    }
-
-    function getBenefitUsed(benefit) {
-      const key = getBucketKey(benefit.cycle, state.currentPeriod);
-      return Number((state.progress[key] && state.progress[key][benefit.id]) || 0);
-    }
-
-    function setBenefitUsed(benefit, amount) {
-      const key = getBucketKey(benefit.cycle, state.currentPeriod);
-      if (!state.progress[key]) state.progress[key] = {};
-      state.progress[key][benefit.id] = Math.max(0, Math.min(benefit.amount, Number(amount) || 0));
-    }
-
-    function isBenefitActiveInPeriod(benefit) {
-      const year = Number((state.currentPeriod || '2026-12').split('-')[0]) || 2026;
-      if (benefit.onlyYear && benefit.onlyYear !== year) return false;
-      return true;
-    }
-
+    // =========================================================================
+    // 6. Persistence & Migration
+    // =========================================================================
     function loadAllData() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           for (let i = 0; i < LEGACY_KEYS.length; i++) {
-            try {
-              const legacy = localStorage.getItem(LEGACY_KEYS[i]);
-              if (legacy) { raw = legacy; break; }
-            } catch (e) {}
+            const legacy = localStorage.getItem(LEGACY_KEYS[i]);
+            if (legacy) { raw = legacy; break; }
           }
         }
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.cards) && parsed.cards.length > 0) {
             state = Object.assign({}, state, parsed, { schemaVersion: 2 });
+            state.cards = state.cards.map(c => Object.assign({}, c, {
+              owner: normalizeOwner(c.owner),
+              art: getCardArt(c)
+            }));
             if (!state.progress || typeof state.progress !== 'object') {
               state.progress = parsed.usageMap || {};
             }
@@ -1275,6 +1394,7 @@
             }
             if (!state.langMode) state.langMode = 'auto';
             if (!state.currentPeriod) state.currentPeriod = '2026-12';
+            if (!state.fontSize) state.fontSize = 'large';
             if (!state.updatedAt) state.updatedAt = Date.now();
           }
         }
@@ -1283,719 +1403,183 @@
       }
 
       try {
-        const cfgRaw = localStorage.getItem(SYNC_CFG_KEY);
-        if (cfgRaw) {
-          const parsedCfg = JSON.parse(cfgRaw);
-          if (parsedCfg && typeof parsedCfg === 'object') {
-            syncConfig = Object.assign({}, syncConfig, parsedCfg);
-            if (syncConfig.token && syncConfig.gistId) syncStatus = 'synced';
-          }
+        const secRaw = localStorage.getItem(SECURITY_KEY);
+        if (secRaw) {
+          security = Object.assign({}, security, JSON.parse(secRaw));
         }
       } catch (e) {}
 
       try {
-        const secRaw = localStorage.getItem(SECURITY_KEY);
-        if (secRaw) {
-          const parsedSec = JSON.parse(secRaw);
-          if (parsedSec && typeof parsedSec === 'object') {
-            security = Object.assign({}, security, parsedSec);
-          }
+        const csRaw = localStorage.getItem(CLOUD_SYNC_KEY);
+        if (csRaw) {
+          const parsed = JSON.parse(csRaw);
+          cloudSync.token = parsed.token || '';
+          cloudSync.gistId = parsed.gistId || '';
+          cloudSync.lastSyncedAt = parsed.lastSyncedAt || null;
+          cloudSync.status = (cloudSync.token && cloudSync.gistId) ? 'synced' : 'idle';
         }
       } catch (e) {}
     }
 
-    function saveState(triggerCloudPush = false) {
-      if (triggerCloudPush) {
-        state.updatedAt = Date.now();
+    function saveState(triggerCloud = false) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (triggerCloud && cloudSync.token && cloudSync.gistId) {
+        clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(() => pushToCloudGist(true), 1200);
       }
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      if (triggerCloudPush && isCloudConnected()) {
-        scheduleAutoCloudPush();
-      }
-    }
-
-    function saveSyncConfig() {
-      try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig)); } catch (e) {}
     }
 
     function saveSecurity() {
       try { localStorage.setItem(SECURITY_KEY, JSON.stringify(security)); } catch (e) {}
     }
 
+    function saveCloudSyncConfig() {
+      try {
+        localStorage.setItem(CLOUD_SYNC_KEY, JSON.stringify({
+          token: cloudSync.token,
+          gistId: cloudSync.gistId,
+          lastSyncedAt: cloudSync.lastSyncedAt
+        }));
+      } catch (e) {}
+    }
+
     // =========================================================================
-    // 6. GitHub Secret Gist Cloud Sync Engine (方案二)
+    // 7. Period & Benefit Progress Logic
     // =========================================================================
-    function isCloudConnected() {
-      return !!(syncConfig.token && syncConfig.gistId);
+    function getPeriodKey(cycle) {
+      const [yStr, mStr] = (state.currentPeriod || '2026-12').split('-');
+      const y = parseInt(yStr, 10) || 2026;
+      const m = parseInt(mStr, 10) || 12;
+      if (cycle === 'monthly') return `${y}-${String(m).padStart(2, '0')}`;
+      if (cycle === 'quarterly') return `${y}-Q${Math.ceil(m / 3)}`;
+      if (cycle === 'semiannual') return `${y}-H${m <= 6 ? 1 : 2}`;
+      if (cycle === 'annual') return `${y}`;
+      if (cycle === 'anniversary') return `anniv-${y}`;
+      return `fna-${y}`;
     }
 
-    function getCloudPayload() {
-      // Strictly exclude GitHub token or local security credentials
-      return {
-        schemaVersion: 2,
-        updatedAt: state.updatedAt || Date.now(),
-        cards: state.cards,
-        benefits: state.benefits,
-        progress: state.progress
-      };
+    function isBenefitActiveInPeriod(b) {
+      const y = parseInt((state.currentPeriod || '2026-12').split('-')[0], 10);
+      if (b.only2026 && y >= 2027) return false;
+      return true;
     }
 
-    function setSyncStatus(status) {
-      syncStatus = status;
-      updateCloudSyncUI();
+    function getBenefitUsed(b) {
+      const key = `${b.id}::${getPeriodKey(b.cycle)}`;
+      return Number(state.progress[key] || 0);
     }
 
-    function updateCloudSyncUI() {
-      const topBtn = document.getElementById('cloudSyncTopBtn');
-      const topIcon = document.getElementById('cloudSyncTopIcon');
-      const topText = document.getElementById('cloudSyncTopText');
-      if (topBtn && topIcon && topText) {
-        if (!isCloudConnected()) {
-          topBtn.className = 'h-10 px-2.5 rounded-full bg-white border border-black/5 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#5C6860] shadow-sm active:scale-95 transition';
-          topIcon.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>';
-          topText.textContent = t('syncTopIdle');
-        } else if (syncStatus === 'syncing') {
-          topBtn.className = 'h-10 px-2.5 rounded-full bg-[#E3F1E8] border border-[#1B633F]/20 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1B633F] shadow-sm transition';
-          topIcon.innerHTML = '<svg class="w-4 h-4 animate-spin-slow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
-          topText.textContent = t('syncTopSyncing');
-        } else if (syncStatus === 'error') {
-          topBtn.className = 'h-10 px-2.5 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 shadow-sm active:scale-95 transition';
-          topIcon.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-          topText.textContent = t('syncTopError');
-        } else {
-          topBtn.className = 'h-10 px-2.5 rounded-full bg-[#E3F1E8] border border-[#1B633F]/15 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1B633F] shadow-sm active:scale-95 transition';
-          topIcon.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>';
-          topText.textContent = t('syncTopSynced');
-        }
-      }
+    function setBenefitUsed(b, val) {
+      const key = `${b.id}::${getPeriodKey(b.cycle)}`;
+      const clamped = Math.max(0, Math.min(b.amount, Number(val) || 0));
+      if (clamped <= 0) delete state.progress[key];
+      else state.progress[key] = clamped;
+      saveState(true);
+    }
 
-      const badge = document.getElementById('cloudSyncBadge');
-      const setupView = document.getElementById('cloudSyncSetupView');
-      const connectedView = document.getElementById('cloudSyncConnectedView');
-      if (!badge || !setupView || !connectedView) return;
+    // =========================================================================
+    // 8. Font Size & Header Cloud Sync UI
+    // =========================================================================
+    function applyFontSize() {
+      const scales = { normal: 0.96, large: 1.08, xlarge: 1.2 };
+      document.documentElement.style.setProperty('--font-scale', scales[state.fontSize] || 1.08);
+      const labelKey = state.fontSize === 'normal' ? 'fontNormal' : (state.fontSize === 'xlarge' ? 'fontXLarge' : 'fontLarge');
+      const el = document.getElementById('fontSizeLabel');
+      if (el) el.textContent = t(labelKey);
+    }
 
-      if (isCloudConnected()) {
-        badge.textContent = t('syncBadgeOn');
-        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#1B633F] text-white';
-        setupView.classList.add('hidden');
-        connectedView.classList.remove('hidden');
-        const gid = syncConfig.gistId;
-        document.getElementById('valSyncGistId').textContent = gid.length > 12 ? gid.slice(0, 6) + '…' + gid.slice(-4) : gid;
-        document.getElementById('valSyncLastTime').textContent = syncConfig.lastSyncedAt || t('syncNever');
+    function cycleFontSize() {
+      const order = ['normal', 'large', 'xlarge'];
+      const next = order[(order.indexOf(state.fontSize) + 1) % order.length];
+      state.fontSize = next;
+      applyFontSize();
+      saveState(false);
+      const labelKey = next === 'normal' ? 'fontNormal' : (next === 'xlarge' ? 'fontXLarge' : 'fontLarge');
+      showToast(t('fontSwitched', { label: t(labelKey) }));
+    }
+
+    function updateCloudSyncTopUI() {
+      const iconEl = document.getElementById('cloudSyncTopIcon');
+      const textEl = document.getElementById('cloudSyncTopText');
+      const btnEl = document.getElementById('cloudSyncTopBtn');
+      if (!iconEl || !textEl || !btnEl) return;
+
+      if (!cloudSync.token || !cloudSync.gistId) {
+        iconEl.innerHTML = `<svg class="w-4 h-4 text-[#8B9790]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`;
+        textEl.textContent = t('syncTopIdle');
+        btnEl.className = 'h-10 px-2.5 rounded-full bg-white border border-black/5 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#6D7A72] shadow-sm active:scale-95 transition';
+      } else if (cloudSync.status === 'syncing') {
+        iconEl.innerHTML = `<svg class="w-4 h-4 text-[#1B633F] animate-spin-slow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
+        textEl.textContent = t('syncTopSyncing');
+        btnEl.className = 'h-10 px-2.5 rounded-full bg-[#E3F1E8] border border-[#1B633F]/20 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1B633F] shadow-sm';
+      } else if (cloudSync.status === 'error') {
+        iconEl.innerHTML = `<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+        textEl.textContent = t('syncTopError');
+        btnEl.className = 'h-10 px-2.5 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 shadow-sm active:scale-95 transition';
       } else {
-        badge.textContent = t('syncBadgeOff');
-        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
-        setupView.classList.remove('hidden');
-        connectedView.classList.add('hidden');
-        switchSyncSetupTab(syncSetupTab);
-      }
-    }
-
-    function switchSyncSetupTab(tab) {
-      syncSetupTab = tab;
-      const btnCreate = document.getElementById('syncTabBtn-create');
-      const btnJoin = document.getElementById('syncTabBtn-join');
-      const panelCreate = document.getElementById('syncTabPanel-create');
-      const panelJoin = document.getElementById('syncTabPanel-join');
-      if (!btnCreate || !btnJoin) return;
-
-      if (tab === 'create') {
-        btnCreate.className = 'touch-target rounded-lg transition px-2 font-bold bg-white text-[#161C18] shadow-sm';
-        btnJoin.className = 'touch-target rounded-lg transition px-2 font-medium text-[#5C6860]';
-        panelCreate.classList.remove('hidden');
-        panelJoin.classList.add('hidden');
-      } else {
-        btnJoin.className = 'touch-target rounded-lg transition px-2 font-bold bg-white text-[#161C18] shadow-sm';
-        btnCreate.className = 'touch-target rounded-lg transition px-2 font-medium text-[#5C6860]';
-        panelJoin.classList.remove('hidden');
-        panelCreate.classList.add('hidden');
+        iconEl.innerHTML = `<svg class="w-4 h-4 text-[#1B633F]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>`;
+        textEl.textContent = t('syncTopSynced');
+        btnEl.className = 'h-10 px-2.5 rounded-full bg-[#E3F1E8] border border-[#1B633F]/20 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1B633F] shadow-sm active:scale-95 transition';
       }
     }
 
     function handleTopCloudSyncClick() {
-      if (!isCloudConnected()) {
+      if (cloudSync.token && cloudSync.gistId) {
+        manualCloudPull();
+      } else {
         openSettingsModal();
-        return;
-      }
-      bidirectionalSync(true);
-    }
-
-    async function createSecretGistAndConnect() {
-      const token = document.getElementById('syncCreateTokenInput').value.trim();
-      if (!token) { showToast(t('toastSyncEnterToken')); return; }
-      setSyncStatus('syncing');
-      try {
-        const payload = getCloudPayload();
-        const res = await fetch('https://api.github.com/gists', {
-          method: 'POST',
-          headers: {
-            'Authorization': 'token ' + token,
-            'Accept': 'application/vnd.github.v3+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            description: 'CC Tracker Family Sync Data',
-            public: false,
-            files: {
-              [GIST_FILENAME]: { content: JSON.stringify(payload, null, 2) }
-            }
-          })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        syncConfig.token = token;
-        syncConfig.gistId = data.id;
-        syncConfig.lastSyncedAt = formatNowStamp();
-        saveSyncConfig();
-        document.getElementById('syncCreateTokenInput').value = '';
-        setSyncStatus('synced');
-        showToast(t('toastSyncCreated'));
-      } catch (e) {
-        console.error(e);
-        setSyncStatus('error');
-        showToast(t('toastSyncCreateErr'));
-      }
-    }
-
-    async function joinExistingGistSync() {
-      const codeRaw = document.getElementById('syncPairingCodeInput').value.trim();
-      let token = document.getElementById('syncManualTokenInput').value.trim();
-      let gistId = document.getElementById('syncManualGistInput').value.trim();
-
-      if (codeRaw) {
-        try {
-          const decoded = JSON.parse(atob(codeRaw));
-          if (decoded && decoded.t && decoded.g) {
-            token = decoded.t;
-            gistId = decoded.g;
-          } else {
-            throw new Error('bad');
-          }
-        } catch (e) {
-          showToast(t('toastSyncJoinInvalid'));
-          return;
-        }
-      }
-
-      if (!token || !gistId) {
-        showToast(t('toastSyncJoinEmpty'));
-        return;
-      }
-
-      syncConfig.token = token;
-      syncConfig.gistId = gistId;
-      setSyncStatus('syncing');
-      const ok = await pullFromCloud(true, true);
-      if (ok) {
-        saveSyncConfig();
-        document.getElementById('syncPairingCodeInput').value = '';
-        document.getElementById('syncManualTokenInput').value = '';
-        document.getElementById('syncManualGistInput').value = '';
-        showToast(t('toastSyncJoined'));
-      } else {
-        syncConfig.token = '';
-        syncConfig.gistId = '';
-        setSyncStatus('error');
-      }
-    }
-
-    function scheduleAutoCloudPush() {
-      clearTimeout(autoPushTimer);
-      autoPushTimer = setTimeout(() => {
-        pushToCloud(false);
-      }, 1500);
-    }
-
-    async function pushToCloud(showFeedback = false) {
-      if (!isCloudConnected()) return false;
-      setSyncStatus('syncing');
-      try {
-        const payload = getCloudPayload();
-        const res = await fetch(`https://api.github.com/gists/${syncConfig.gistId}`, {
-          method: 'PATCH',
-          headers: {
-            'Authorization': 'token ' + syncConfig.token,
-            'Accept': 'application/vnd.github.v3+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            files: {
-              [GIST_FILENAME]: { content: JSON.stringify(payload, null, 2) }
-            }
-          })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        syncConfig.lastSyncedAt = formatNowStamp();
-        saveSyncConfig();
-        setSyncStatus('synced');
-        if (showFeedback) showToast(t('toastSyncPushed'));
-        return true;
-      } catch (e) {
-        console.error(e);
-        setSyncStatus('error');
-        if (showFeedback) showToast(t('toastSyncErr'));
-        return false;
-      }
-    }
-
-    async function pullFromCloud(forceApply = false, showFeedback = false) {
-      if (!isCloudConnected()) return false;
-      setSyncStatus('syncing');
-      try {
-        const res = await fetch(`https://api.github.com/gists/${syncConfig.gistId}?t=${Date.now()}`, {
-          headers: {
-            'Authorization': 'token ' + syncConfig.token,
-            'Accept': 'application/vnd.github.v3+json'
-          }
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const fileObj = data.files && data.files[GIST_FILENAME];
-        if (!fileObj || !fileObj.content) throw new Error('Missing file');
-        const cloud = JSON.parse(fileObj.content);
-
-        const cloudUpdated = Number(cloud.updatedAt || 0);
-        const localUpdated = Number(state.updatedAt || 0);
-
-        if (forceApply || cloudUpdated > localUpdated) {
-          if (Array.isArray(cloud.cards) && cloud.cards.length > 0) state.cards = cloud.cards;
-          if (Array.isArray(cloud.benefits) && cloud.benefits.length > 0) state.benefits = cloud.benefits;
-          if (cloud.progress && typeof cloud.progress === 'object') state.progress = cloud.progress;
-          state.updatedAt = cloudUpdated || Date.now();
-          saveState(false);
-          renderApp();
-          syncConfig.lastSyncedAt = formatNowStamp();
-          saveSyncConfig();
-          setSyncStatus('synced');
-          showToast(t('toastSyncPulled'));
-        } else {
-          syncConfig.lastSyncedAt = formatNowStamp();
-          saveSyncConfig();
-          setSyncStatus('synced');
-          if (showFeedback) showToast(t('toastSyncUpToDate'));
-        }
-        return true;
-      } catch (e) {
-        console.error(e);
-        setSyncStatus('error');
-        if (showFeedback) showToast(t('toastSyncErr'));
-        return false;
-      }
-    }
-
-    async function bidirectionalSync(showFeedback = false) {
-      if (!isCloudConnected()) return;
-      setSyncStatus('syncing');
-      try {
-        const res = await fetch(`https://api.github.com/gists/${syncConfig.gistId}?t=${Date.now()}`, {
-          headers: {
-            'Authorization': 'token ' + syncConfig.token,
-            'Accept': 'application/vnd.github.v3+json'
-          }
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const fileObj = data.files && data.files[GIST_FILENAME];
-        if (fileObj && fileObj.content) {
-          const cloud = JSON.parse(fileObj.content);
-          const cloudUpdated = Number(cloud.updatedAt || 0);
-          const localUpdated = Number(state.updatedAt || 0);
-          if (cloudUpdated > localUpdated) {
-            if (Array.isArray(cloud.cards)) state.cards = cloud.cards;
-            if (Array.isArray(cloud.benefits)) state.benefits = cloud.benefits;
-            if (cloud.progress) state.progress = cloud.progress;
-            state.updatedAt = cloudUpdated;
-            saveState(false);
-            renderApp();
-            syncConfig.lastSyncedAt = formatNowStamp();
-            saveSyncConfig();
-            setSyncStatus('synced');
-            showToast(t('toastSyncPulled'));
-            return;
-          } else if (localUpdated > cloudUpdated) {
-            await pushToCloud(showFeedback);
-            return;
-          }
-        }
-        syncConfig.lastSyncedAt = formatNowStamp();
-        saveSyncConfig();
-        setSyncStatus('synced');
-        if (showFeedback) showToast(t('toastSyncUpToDate'));
-      } catch (e) {
-        setSyncStatus('error');
-        if (showFeedback) showToast(t('toastSyncErr'));
-      }
-    }
-
-    function manualCloudPull() { pullFromCloud(true, true); }
-    function manualCloudPush() { pushToCloud(true); }
-
-    function disconnectCloudSync() {
-      syncConfig = { token: '', gistId: '', lastSyncedAt: '' };
-      try { localStorage.removeItem(SYNC_CFG_KEY); } catch (e) {}
-      setSyncStatus('idle');
-      showToast(t('toastSyncDisconnected'));
-    }
-
-    function copyTextSafe(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      return ok;
-    }
-
-    function copyPairingCode() {
-      if (!isCloudConnected()) return;
-      const code = btoa(JSON.stringify({ t: syncConfig.token, g: syncConfig.gistId }));
-      if (copyTextSafe(code)) {
-        showToast(t('toastPairingCopied'));
-      } else {
-        showToast(t('toastPairingManual'));
       }
     }
 
     // =========================================================================
-    // 7. Security: SHA-256 PIN & Touch ID (WebAuthn)
+    // 9. Rendering Core & Owner Filter
     // =========================================================================
-    async function hashPin(pin) {
-      const text = 'cc_mgr_salt_2026_' + pin;
-      try {
-        if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
-          const buf = new TextEncoder().encode(text);
-          const digest = await window.crypto.subtle.digest('SHA-256', buf);
-          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-      } catch (e) {}
-      let h = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        h ^= text.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+    function renderOwnerPill(owner) {
+      const isSpouse = normalizeOwner(owner) === 'spouse';
+      if (!isSpouse) {
+        return `<span class="inline-flex items-center justify-center shrink-0 rounded-lg font-bold bg-[#D5EDE0] text-[#165B38] px-2 py-0.5 text-[11px]">${t('pillMe')}</span>`;
       }
-      return 'js_' + (h >>> 0).toString(16);
+      return `<span class="inline-flex items-center justify-center shrink-0 rounded-lg font-bold bg-[#F6E5C3] text-[#855B10] px-2 py-0.5 text-[11px]">${t('pillSpouse')}</span>`;
     }
 
-    function bufferToBase64Url(buffer) {
-      const bytes = new Uint8Array(buffer);
-      let str = '';
-      for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
-      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    function renderOwnerSegment() {
+      const allCount = state.cards.length;
+      const meCount = state.cards.filter(c => normalizeOwner(c.owner) === 'me').length;
+      const spCount = state.cards.filter(c => normalizeOwner(c.owner) === 'spouse').length;
+      const opts = [
+        { k: 'all', label: `${t('all')} (${allCount})` },
+        { k: 'me', label: `${t('mine')} (${meCount})` },
+        { k: 'spouse', label: `${t('spouse')} (${spCount})` }
+      ];
+      return `
+        <div class="bg-[#E4ECE6] p-1 rounded-2xl grid grid-cols-3 gap-1 text-xs font-semibold">
+          ${opts.map(o => `
+            <button type="button" onclick="setOwnerFilter('${o.k}')"
+              class="touch-target px-2.5 py-1.5 rounded-xl transition ${state.ownerFilter === o.k ? 'bg-white text-[#161C18] shadow-sm' : 'text-[#525D56]'}">
+              ${o.label}
+            </button>
+          `).join('')}
+        </div>
+      `;
     }
 
-    function base64UrlToBuffer(base64url) {
-      const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
-      const pad = '='.repeat((4 - (base64.length % 4)) % 4);
-      const bin = atob(base64 + pad);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes.buffer;
+    function setOwnerFilter(f) {
+      state.ownerFilter = f;
+      renderApp();
     }
 
-    function checkWebAuthnEnv() {
-      try {
-        const inIframe = window.self !== window.top;
-        const isHttps = window.isSecureContext && (location.protocol === 'https:' || location.hostname === 'localhost');
-        const hasApi = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
-        if (inIframe || !isHttps || !hasApi) return { ok: false, reason: t('touchIdEnvErr') };
-        return { ok: true };
-      } catch (e) {
-        return { ok: false, reason: t('touchIdEnvErr') };
-      }
-    }
-
-    async function registerTouchID() {
-      const env = checkWebAuthnEnv();
-      if (!env.ok) { showToast(env.reason); setLockFeedback(env.reason); return false; }
-      try {
-        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-        const userId = new Uint8Array(16); crypto.getRandomValues(userId);
-        const cred = await navigator.credentials.create({
-          publicKey: {
-            challenge,
-            rp: { name: t('appTitle') },
-            user: { id: userId, name: 'card-tracker-owner', displayName: t('appTitle') },
-            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-            timeout: 60000
-          }
-        });
-        if (cred && cred.rawId) {
-          security.credentialId = bufferToBase64Url(cred.rawId);
-          security.touchIdEnabled = true;
-          saveSecurity();
-          updateSecuritySettingsUI();
-          showToast(t('toastTouchIdBound'));
-          return true;
-        }
-      } catch (e) {
-        const msg = e && e.name === 'NotAllowedError' ? t('touchIdCancelled') : t('touchIdEnvErr');
-        showToast(msg); setLockFeedback(msg);
-      }
-      return false;
-    }
-
-    async function verifyTouchID() {
-      if (!security.touchIdEnabled || !security.credentialId) return false;
-      const env = checkWebAuthnEnv();
-      if (!env.ok) { setLockFeedback(env.reason); return false; }
-      try {
-        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-        const assertion = await navigator.credentials.get({
-          publicKey: {
-            challenge,
-            allowCredentials: [{ type: 'public-key', id: base64UrlToBuffer(security.credentialId), transports: ['internal'] }],
-            userVerification: 'required',
-            timeout: 60000
-          }
-        });
-        if (assertion) {
-          hideLockScreen();
-          showToast(t('toastUnlockTouchId'));
-          return true;
-        }
-      } catch (e) {
-        setLockFeedback(e && e.name === 'NotAllowedError' ? t('touchIdCancelled') : t('touchIdUnavailable'));
-      }
-      return false;
-    }
-
-    function showLockScreen(mode, autoTouchId) {
-      lockMode = mode || 'unlock';
-      pinBuffer = '';
-      if (lockMode === 'setup-1' || lockMode === 'change-1') tempFirstPin = '';
-      isAppLocked = true;
-      const screen = document.getElementById('lockScreen');
-      screen.classList.remove('hidden');
-      screen.classList.add('flex');
-      updateLockScreenUI();
-      if (lockMode === 'unlock' && autoTouchId && security.touchIdEnabled && security.credentialId && checkWebAuthnEnv().ok) {
-        setTimeout(() => { if (isAppLocked && lockMode === 'unlock') verifyTouchID(); }, 300);
-      }
-    }
-
-    function hideLockScreen() {
-      isAppLocked = false;
-      pinBuffer = '';
-      const screen = document.getElementById('lockScreen');
-      screen.classList.add('hidden');
-      screen.classList.remove('flex');
-    }
-
-    function updateLockScreenUI() {
-      const titleEl = document.getElementById('lockTitle');
-      const subEl = document.getElementById('lockSubtitle');
-      const setupTouchWrap = document.getElementById('setupTouchIdWrap');
-      const touchActionBtn = document.getElementById('lockTouchIdActionBtn');
-      const secondaryBtn = document.getElementById('lockSecondaryBtn');
-      const leftBtn = document.getElementById('keypadLeftBtn');
-
-      setLockFeedback('');
-      renderPinDots();
-
-      if (lockMode === 'unlock') {
-        titleEl.textContent = t('lockTitleLocked');
-        subEl.textContent = security.touchIdEnabled ? t('lockSubBoth') : t('lockSubPinOnly');
-        setupTouchWrap.classList.add('hidden'); setupTouchWrap.classList.remove('flex');
-        secondaryBtn.classList.add('hidden');
-        if (security.touchIdEnabled && security.credentialId) {
-          touchActionBtn.classList.remove('hidden'); touchActionBtn.classList.add('flex');
-          leftBtn.innerHTML = '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
-        } else {
-          touchActionBtn.classList.add('hidden'); touchActionBtn.classList.remove('flex');
-          leftBtn.innerHTML = '';
-        }
-      } else if (lockMode === 'setup-1') {
-        titleEl.textContent = t('lockTitleSetup1'); subEl.textContent = t('lockSubSetup1');
-        setupTouchWrap.classList.remove('hidden'); setupTouchWrap.classList.add('flex');
-        touchActionBtn.classList.add('hidden'); touchActionBtn.classList.remove('flex');
-        secondaryBtn.textContent = t('btnLater'); secondaryBtn.classList.remove('hidden');
-        leftBtn.innerHTML = '';
-      } else if (lockMode === 'setup-2') {
-        titleEl.textContent = t('lockTitleSetup2'); subEl.textContent = t('lockSubSetup2');
-        setupTouchWrap.classList.remove('hidden'); setupTouchWrap.classList.add('flex');
-        touchActionBtn.classList.add('hidden'); touchActionBtn.classList.remove('flex');
-        secondaryBtn.textContent = t('btnReenter'); secondaryBtn.classList.remove('hidden');
-        leftBtn.innerHTML = '';
-      } else if (lockMode === 'change-1') {
-        titleEl.textContent = t('lockTitleChange1'); subEl.textContent = t('lockSubChange1');
-        setupTouchWrap.classList.add('hidden'); setupTouchWrap.classList.remove('flex');
-        touchActionBtn.classList.add('hidden'); touchActionBtn.classList.remove('flex');
-        secondaryBtn.textContent = t('btnCancelChange'); secondaryBtn.classList.remove('hidden');
-        leftBtn.innerHTML = '';
-      } else if (lockMode === 'change-2') {
-        titleEl.textContent = t('lockTitleChange2'); subEl.textContent = t('lockSubChange2');
-        setupTouchWrap.classList.add('hidden'); setupTouchWrap.classList.remove('flex');
-        touchActionBtn.classList.add('hidden'); touchActionBtn.classList.remove('flex');
-        secondaryBtn.textContent = t('btnCancelChange'); secondaryBtn.classList.remove('hidden');
-        leftBtn.innerHTML = '';
-      }
-    }
-
-    function renderPinDots() {
-      document.querySelectorAll('#pinDotsContainer .pin-dot').forEach((dot, idx) => {
-        if (idx < pinBuffer.length) dot.classList.add('bg-[#1B633F]', 'scale-110');
-        else dot.classList.remove('bg-[#1B633F]', 'scale-110');
-      });
-    }
-
-    function setLockFeedback(msg) {
-      const el = document.getElementById('lockFeedback');
-      if (el) el.textContent = msg || '';
-    }
-
-    function triggerPinError(msg) {
-      setLockFeedback(msg);
-      if (navigator.vibrate) try { navigator.vibrate([70, 40, 70]); } catch (e) {}
-      const c = document.getElementById('pinDotsContainer');
-      c.classList.remove('animate-shake'); void c.offsetWidth; c.classList.add('animate-shake');
-      setTimeout(() => { pinBuffer = ''; renderPinDots(); }, 340);
-    }
-
-    function handlePinDigit(digit) {
-      if (pinBuffer.length >= 4) return;
-      pinBuffer += digit; renderPinDots(); setLockFeedback('');
-      if (pinBuffer.length === 4) {
-        const entered = pinBuffer;
-        setTimeout(() => processCompletedPin(entered), 110);
-      }
-    }
-
-    function handlePinBackspace() {
-      if (pinBuffer.length > 0) { pinBuffer = pinBuffer.slice(0, -1); renderPinDots(); }
-    }
-
-    function handleKeypadLeft() {
-      if (lockMode === 'unlock' && security.touchIdEnabled) verifyTouchID();
-    }
-
-    function handleLockSecondaryAction() {
-      if (lockMode === 'setup-2') { lockMode = 'setup-1'; pinBuffer = ''; tempFirstPin = ''; updateLockScreenUI(); }
-      else hideLockScreen();
-    }
-
-    async function processCompletedPin(entered) {
-      if (lockMode === 'unlock') {
-        const hashed = await hashPin(entered);
-        if (hashed === security.pinHash) { hideLockScreen(); showToast(t('toastUnlockPin')); }
-        else triggerPinError(t('errWrongPin'));
-      } else if (lockMode === 'setup-1') {
-        tempFirstPin = entered; lockMode = 'setup-2'; pinBuffer = ''; updateLockScreenUI();
-      } else if (lockMode === 'setup-2') {
-        if (entered !== tempFirstPin) { triggerPinError(t('errPinMismatch')); return; }
-        security.pinHash = await hashPin(entered); security.enabled = true; saveSecurity();
-        if (document.getElementById('setupTouchIdCheckbox').checked) await registerTouchID();
-        hideLockScreen(); updateSecuritySettingsUI(); showToast(t('toastPinSetupOk'));
-      } else if (lockMode === 'change-1') {
-        tempFirstPin = entered; lockMode = 'change-2'; pinBuffer = ''; updateLockScreenUI();
-      } else if (lockMode === 'change-2') {
-        if (entered !== tempFirstPin) { triggerPinError(t('errPinMismatch')); return; }
-        security.pinHash = await hashPin(entered); security.enabled = true; saveSecurity();
-        hideLockScreen(); updateSecuritySettingsUI(); showToast(t('toastPinChanged'));
-      }
-    }
-
-    function lockAppNow() {
-      if (security.enabled && security.pinHash) showLockScreen('unlock', true);
-      else showLockScreen('setup-1', false);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        lastHiddenAt = Date.now();
-      } else {
-        if (security.enabled && security.pinHash && !isAppLocked && security.autoLockDelay >= 0) {
-          if (lastHiddenAt > 0 && (Date.now() - lastHiddenAt) / 1000 >= security.autoLockDelay) {
-            showLockScreen('unlock', true);
-          }
-        }
-        if (isCloudConnected()) {
-          pullFromCloud(false, false);
-        }
-      }
-    });
-
-    function updateSecuritySettingsUI() {
-      const headerLockBtn = document.getElementById('headerLockBtn');
-      if (headerLockBtn) {
-        if (security.enabled && security.pinHash) { headerLockBtn.classList.remove('hidden'); headerLockBtn.classList.add('flex'); }
-        else { headerLockBtn.classList.add('hidden'); headerLockBtn.classList.remove('flex'); }
-      }
-      const badge = document.getElementById('securityStatusBadge');
-      const toggleBtn = document.getElementById('togglePinBtn');
-      const changeBtn = document.getElementById('changePinBtn');
-      const touchText = document.getElementById('touchIdStatusText');
-      const touchBtn = document.getElementById('bindTouchIdBtn');
-      if (!badge) return;
-
-      if (security.enabled && security.pinHash) {
-        badge.textContent = t('statusOn');
-        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#D5EDE0] text-[#165B38]';
-        toggleBtn.textContent = t('btnDisablePin');
-        changeBtn.disabled = false; changeBtn.classList.remove('opacity-40');
-      } else {
-        badge.textContent = t('statusOff');
-        badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
-        toggleBtn.textContent = t('btnEnablePin');
-        changeBtn.disabled = true; changeBtn.classList.add('opacity-40');
-      }
-      changeBtn.textContent = t('btnChangePin');
-      if (security.touchIdEnabled && security.credentialId) {
-        touchText.textContent = t('touchIdBound'); touchBtn.textContent = t('btnRebind');
-      } else {
-        touchText.textContent = t('touchIdUnbound'); touchBtn.textContent = t('btnBind');
-      }
-    }
-
-    function togglePinLockFromSettings() {
-      if (security.enabled && security.pinHash) {
-        security.enabled = false; saveSecurity(); updateSecuritySettingsUI(); showToast(t('toastPinDisabled'));
-      } else {
-        closeModal('settingsModal'); showLockScreen('setup-1', false);
-      }
-    }
-
-    function startChangePinFlow() {
-      if (!security.enabled) return;
-      closeModal('settingsModal'); showLockScreen('change-1', false);
-    }
-
-    async function handleTouchIdSettingBtn() {
-      if (!security.enabled || !security.pinHash) { showToast(t('toastEnablePinFirst')); return; }
-      await registerTouchID();
-    }
-
-    function updateAutoLockDelay(val) {
-      security.autoLockDelay = Number(val); saveSecurity(); showToast(t('toastAutoLockSaved'));
-    }
-
-    // =========================================================================
-    // 8. Chrome, Font Size & Navigation
-    // =========================================================================
-    function applyFontSize() {
-      const mode = FONT_MODES.find(m => m.key === state.fontSizeMode) || FONT_MODES[1];
-      document.documentElement.style.setProperty('--font-scale', mode.scale);
-      const labelEl = document.getElementById('fontSizeLabel');
-      if (labelEl) labelEl.textContent = t(mode.labelKey);
-    }
-
-    function cycleFontSize() {
-      const idx = FONT_MODES.findIndex(m => m.key === state.fontSizeMode);
-      const next = FONT_MODES[(idx + 1) % FONT_MODES.length];
-      state.fontSizeMode = next.key;
-      applyFontSize();
+    function switchTab(tab) {
+      state.activeTab = tab;
       saveState(false);
-      showToast(t('fontSwitched', { label: t(next.labelKey) }));
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function applyLanguageChrome() {
-      const lang = getLang();
-      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    function renderApp() {
+      document.documentElement.lang = getLang() === 'zh' ? 'zh-CN' : 'en';
       document.title = t('appTitle');
       document.getElementById('headerAppTitle').textContent = t('appTitle');
       document.getElementById('tabLabel-cards').textContent = t('tabCards');
@@ -2003,171 +1587,40 @@
       document.getElementById('tabLabel-benefits').textContent = t('tabBenefits');
       document.getElementById('tabLabel-recommend').textContent = t('tabRecommend');
 
-      // Cloud Sync Settings
-      document.getElementById('lblCloudSyncTitle').textContent = t('lblCloudSyncTitle');
-      document.getElementById('syncTabBtn-create').textContent = t('syncTabCreate');
-      document.getElementById('syncTabBtn-join').textContent = t('syncTabJoin');
-      document.getElementById('lblSyncCreateHint').textContent = t('lblSyncCreateHint');
-      document.getElementById('syncCreateTokenInput').placeholder = t('phSyncToken');
-      document.getElementById('btnCreateSecretGist').textContent = t('btnCreateSecretGist');
-      document.getElementById('lblSyncJoinHint').textContent = t('lblSyncJoinHint');
-      document.getElementById('syncPairingCodeInput').placeholder = t('phPairingCode');
-      document.getElementById('syncManualTokenInput').placeholder = t('phManualToken');
-      document.getElementById('syncManualGistInput').placeholder = t('phManualGist');
-      document.getElementById('btnJoinSync').textContent = t('btnJoinSync');
-      document.getElementById('lblSyncGistId').textContent = t('lblSyncGistId');
-      document.getElementById('lblSyncLastTime').textContent = t('lblSyncLastTime');
-      document.getElementById('btnCopyPairingCode').textContent = t('btnCopyPairingCode');
-      document.getElementById('btnSyncPull').textContent = t('btnSyncPull');
-      document.getElementById('btnSyncPush').textContent = t('btnSyncPush');
-      document.getElementById('btnSyncDisconnect').textContent = t('btnSyncDisconnect');
-
-      // Card Modal
-      document.getElementById('lblCardName').textContent = t('lblCardName');
-      document.getElementById('lblCardOwner').textContent = t('lblCardOwner');
-      document.getElementById('lblCardBank').textContent = t('lblCardBank');
-      document.getElementById('lblCardLast4').textContent = t('lblCardLast4');
-      document.getElementById('editCardLast4').placeholder = t('phLast4');
-      document.getElementById('lblCardFee').textContent = t('lblCardFee');
-      document.getElementById('lblCardRenew').textContent = t('lblCardRenew');
-      document.getElementById('lblCardMult').textContent = t('lblCardMult');
-      document.getElementById('editCardMultipliers').placeholder = t('phMult');
-      document.getElementById('lblCardNote').textContent = t('lblCardNote');
-      document.getElementById('editCardNote').placeholder = t('phNote');
-      document.getElementById('deleteCardBtn').textContent = t('btnDeleteCard');
-      document.getElementById('cancelCardBtn').textContent = t('btnCancel');
-      document.getElementById('saveCardBtn').textContent = t('btnSave');
-
-      const ownerSel = document.getElementById('editCardOwner');
-      const curOwner = ownerSel.value || 'me';
-      ownerSel.innerHTML = `<option value="me">${t('optOwnerMe')}</option><option value="wife">${t('optOwnerWife')}</option>`;
-      ownerSel.value = curOwner;
-
-      const renewSel = document.getElementById('editCardRenew');
-      const curRenew = renewSel.value || '0';
-      let renewOpts = `<option value="0">${t('mPending')}</option><option value="-1">${t('mNone')}</option>`;
-      I18N[lang].months.forEach((mLabel, i) => { renewOpts += `<option value="${i + 1}">${mLabel}</option>`; });
-      renewSel.innerHTML = renewOpts;
-      renewSel.value = curRenew;
-
-      // Partial Modal
-      document.getElementById('lblPartialUsed').textContent = t('lblPartialUsed');
-      document.getElementById('btnPartialFull').textContent = t('btnFull');
-      document.getElementById('btnPartialZero').textContent = t('btnZero');
-      document.getElementById('btnPartialCancel').textContent = t('btnCancel');
-      document.getElementById('btnPartialSave').textContent = t('btnConfirmSave');
-
-      // Settings Modal
-      document.getElementById('settingsModalTitle').textContent = t('settingsTitle');
-      document.getElementById('lblLangSection').textContent = t('lblLangSection');
-      document.getElementById('langBtn-auto').textContent = t('langAuto');
-      document.getElementById('detectedLangBadge').textContent = t('detectedLang', { code: getSystemLangRaw() });
-      document.getElementById('lblSecuritySection').textContent = t('lblSecuritySection');
-      document.getElementById('lblTouchIdTitle').textContent = t('lblTouchIdTitle');
-      document.getElementById('lblAutoLock').textContent = t('lblAutoLock');
-      document.getElementById('lblSyncSection').textContent = t('lblSyncSection');
-      document.getElementById('btnExportFile').textContent = t('btnExportFile');
-      document.getElementById('btnExportJson').textContent = t('btnExportJson');
-      document.getElementById('btnImportFile').textContent = t('btnImportFile');
-      document.getElementById('btnExportIcs').textContent = t('btnExportIcs');
-      document.getElementById('lblImportJson').textContent = t('lblImportJson');
-      document.getElementById('backupJsonBox').placeholder = t('phJson');
-      document.getElementById('resetDataBtn').textContent = resetConfirmPending ? t('btnResetConfirm') : t('btnResetData');
-      document.getElementById('btnImportJson').textContent = t('btnImportJson');
-      document.getElementById('lastBackupText').textContent = state.lastBackupAt ? t('lastBackupAt', { t: state.lastBackupAt }) : t('lastBackupNever');
-
-      const delaySel = document.getElementById('autoLockSelect');
-      delaySel.innerHTML = `<option value="0">${t('optLock0')}</option><option value="60">${t('optLock60')}</option><option value="300">${t('optLock300')}</option><option value="-1">${t('optLockManual')}</option>`;
-      delaySel.value = String(security.autoLockDelay);
-
-      // Import Preview Modal
-      document.getElementById('importPreviewTitle').textContent = t('importPreviewTitle');
-      document.getElementById('lblPreviewTime').textContent = t('lblPreviewTime');
-      document.getElementById('lblPreviewCards').textContent = t('lblPreviewCards');
-      document.getElementById('lblPreviewRecords').textContent = t('lblPreviewRecords');
-      document.getElementById('importPreviewNotice').textContent = t('importPreviewNotice');
-      document.getElementById('btnCancelImport').textContent = t('btnCancel');
-      document.getElementById('btnConfirmImport').textContent = t('btnConfirmImport');
-
-      document.getElementById('setupTouchIdLabel').textContent = t('setupTouchIdText');
-      document.getElementById('lockTouchIdBtnText').textContent = t('btnUseTouchId');
-
-      ['auto', 'zh', 'en'].forEach(mode => {
-        const btn = document.getElementById(`langBtn-${mode}`);
-        if (!btn) return;
-        btn.className = state.langMode === mode
-          ? 'touch-target rounded-lg transition font-bold bg-white text-[#161C18] shadow-sm'
-          : 'touch-target rounded-lg transition font-medium text-[#5C6860]';
-      });
-
-      updateCloudSyncUI();
-      updateSecuritySettingsUI();
-      applyFontSize();
-      if (isAppLocked) updateLockScreenUI();
-    }
-
-    function setLanguageMode(mode) {
-      state.langMode = mode;
-      saveState(false);
-      applyLanguageChrome();
-      renderApp();
-      showToast(t('toastLangChanged'));
-    }
-
-    window.addEventListener('languagechange', () => {
-      if (state.langMode === 'auto') { applyLanguageChrome(); renderApp(); }
-    });
-
-    function switchTab(tab) { state.activeTab = tab; saveState(false); renderApp(); window.scrollTo({ top: 0, behavior: 'instant' }); }
-    function setOwnerFilter(owner) { state.ownerFilter = owner; renderApp(); }
-    function setBenefitCycleFilter(cycle) { state.benefitCycleFilter = cycle; renderApp(); }
-    function toggleHideCompleted() { state.hideCompleted = !state.hideCompleted; renderApp(); }
-    function setScenario(id) { state.activeScenario = id; renderApp(); }
-    function setCurrentPeriod(val) { state.currentPeriod = val; saveState(false); renderApp(); }
-
-    function renderApp() {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn touch-target flex flex-col items-center justify-center py-1 rounded-2xl text-[#647068] hover:text-[#161C18] transition';
-      });
-      const activeBtn = document.getElementById(`tab-${state.activeTab}`);
-      if (activeBtn) {
-        activeBtn.className = 'tab-btn touch-target flex flex-col items-center justify-center py-1 rounded-2xl bg-[#E3F1E8] text-[#1B633F] transition';
+      const lockBtn = document.getElementById('headerLockBtn');
+      if (security.enabled) {
+        lockBtn.classList.remove('hidden');
+        lockBtn.classList.add('flex');
+      } else {
+        lockBtn.classList.add('hidden');
+        lockBtn.classList.remove('flex');
       }
+
+      applyFontSize();
+      updateCloudSyncTopUI();
+
+      ['cards', 'fees', 'benefits', 'recommend'].forEach(tab => {
+        const btn = document.getElementById('tab-' + tab);
+        if (!btn) return;
+        if (state.activeTab === tab) {
+          btn.className = 'tab-btn touch-target flex flex-col items-center justify-center py-1 rounded-2xl transition bg-[#E3F1E8] text-[#1B633F]';
+        } else {
+          btn.className = 'tab-btn touch-target flex flex-col items-center justify-center py-1 rounded-2xl transition text-[#6D7A72]';
+        }
+      });
 
       const main = document.getElementById('appMain');
       if (state.activeTab === 'cards') main.innerHTML = renderCardsTab();
       else if (state.activeTab === 'fees') main.innerHTML = renderFeesTab();
       else if (state.activeTab === 'benefits') main.innerHTML = renderBenefitsTab();
-      else if (state.activeTab === 'recommend') main.innerHTML = renderRecommendTab();
-    }
-
-    function renderOwnerSegment() {
-      const total = state.cards.length;
-      const meCount = state.cards.filter(c => c.owner === 'me').length;
-      const wifeCount = state.cards.filter(c => c.owner === 'wife').length;
-      const cls = (val) => state.ownerFilter === val ? 'bg-white text-[#161C18] font-bold shadow-sm' : 'text-[#5C6860] font-medium hover:text-[#161C18]';
-
-      return `
-        <div class="bg-[#E4ECE6] p-1 rounded-2xl grid grid-cols-3 gap-1 text-xs w-full sm:w-auto sm:min-w-[260px]">
-          <button type="button" onclick="setOwnerFilter('all')" class="touch-target px-2 rounded-xl transition ${cls('all')}">${t('all')} (${total})</button>
-          <button type="button" onclick="setOwnerFilter('me')" class="touch-target px-2 rounded-xl transition ${cls('me')}">${t('mine')} (${meCount})</button>
-          <button type="button" onclick="setOwnerFilter('wife')" class="touch-target px-2 rounded-xl transition ${cls('wife')}">${t('wife')} (${wifeCount})</button>
-        </div>
-      `;
-    }
-
-    function renderOwnerPill(owner) {
-      if (owner === 'me') {
-        return `<span class="inline-flex items-center justify-center shrink-0 rounded-lg font-bold bg-[#D5EDE0] text-[#165B38] px-2 py-0.5 text-xs">${t('pillMe')}</span>`;
-      }
-      return `<span class="inline-flex items-center justify-center shrink-0 rounded-lg font-bold bg-[#F6E5C3] text-[#855B10] px-2 py-0.5 text-xs">${t('pillWife')}</span>`;
+      else main.innerHTML = renderRecommendTab();
     }
 
     // =========================================================================
-    // 9. Tab 1: Cards / 卡片
+    // 10. Tab 1: My Cards (56x36px Mini Card Thumbnails)
     // =========================================================================
     function renderCardsTab() {
-      const filtered = state.cards.filter(c => state.ownerFilter === 'all' || c.owner === state.ownerFilter);
+      const filtered = state.cards.filter(c => state.ownerFilter === 'all' || normalizeOwner(c.owner) === state.ownerFilter);
       const bankOrder = ['Chase', 'American Express', 'Bank of America', 'Capital One', 'Citi', 'Other'];
       const grouped = {};
       filtered.forEach(c => {
@@ -2191,13 +1644,16 @@
             </div>
             <div class="duo-grid">
               ${list.map(c => {
-                const renewNum = typeof c.renewMonth === 'number' ? c.renewMonth : parseInt(c.renewMonth, 10);
+                const renewNum = parseInt(c.renewMonth, 10);
                 const hasMonth = renewNum >= 1 && renewNum <= 12;
                 return `
-                  <div onclick="openEditCardModal('${c.id}')" class="card-surface p-3.5 active:bg-[#F7FAF8] transition cursor-pointer flex items-start gap-2.5">
-                    <div class="pt-0.5">${renderOwnerPill(c.owner)}</div>
+                  <div onclick="openEditCardModal('${c.id}')" class="card-surface p-3.5 active:bg-[#F7FAF8] transition cursor-pointer flex items-start gap-3">
+                    <div class="pt-0.5">${renderCardThumb(c, 56, 36, true)}</div>
                     <div class="flex-1 min-w-0">
-                      <div class="text-base font-bold text-[#161C18] leading-snug break-words">${c.name}</div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-base font-bold text-[#161C18] leading-snug break-words">${c.name}</span>
+                        ${renderOwnerPill(c.owner)}
+                      </div>
                       <div class="text-xs text-[#6F7C74] mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span>${c.last4 ? t('last4Label', { v: c.last4 }) : t('last4Pending')}</span>
                         ${c.fee > 0 ? `<span>· ${t('annualFeeLabel', { fee: c.fee })}</span>` : `<span>· ${t('noAnnualFee')}</span>`}
@@ -2217,7 +1673,7 @@
       });
 
       return `
-        <div class="space-y-3.5">
+        <div class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5">
             <div>
               <div class="text-xs text-[#6D7A72] font-medium">${t('cardsSubtitle', { n: filtered.length })}</div>
@@ -2233,30 +1689,29 @@
     }
 
     // =========================================================================
-    // 10. Tab 2: Fees / 年费
+    // 11. Tab 2: Annual Fees (48x31px Mini Card Thumbnails)
     // =========================================================================
     function renderFeesTab() {
-      const filteredCards = state.cards.filter(c => state.ownerFilter === 'all' || c.owner === state.ownerFilter);
+      const filteredCards = state.cards.filter(c => state.ownerFilter === 'all' || normalizeOwner(c.owner) === state.ownerFilter);
       const feeCards = filteredCards.filter(c => Number(c.fee) > 0);
-      const totalFee = feeCards.reduce((sum, c) => sum + Number(c.fee || 0), 0);
+      const totalFees = feeCards.reduce((s, c) => s + Number(c.fee || 0), 0);
 
       const cardIds = new Set(filteredCards.map(c => c.id));
-      const totalUsed = state.benefits
+      const totalRedeemed = state.benefits
         .filter(b => cardIds.has(b.cardId) && isBenefitActiveInPeriod(b))
-        .reduce((sum, b) => sum + getBenefitUsed(b), 0);
+        .reduce((s, b) => s + getBenefitUsed(b), 0);
 
-      const net = totalUsed - totalFee;
-      const roiPct = totalFee > 0 ? Math.round((totalUsed / totalFee) * 100) : 100;
+      const net = totalRedeemed - totalFees;
+      const roiPct = totalFees > 0 ? Math.round((totalRedeemed / totalFees) * 100) : 100;
 
       const sortedFeeCards = [...feeCards].sort((a, b) => {
-        const ma = (typeof a.renewMonth === 'number' && a.renewMonth > 0) ? a.renewMonth : 99;
-        const mb = (typeof b.renewMonth === 'number' && b.renewMonth > 0) ? b.renewMonth : 99;
-        if (ma !== mb) return ma - mb;
-        return b.fee - a.fee;
+        const ma = (parseInt(a.renewMonth, 10) >= 1 && parseInt(a.renewMonth, 10) <= 12) ? parseInt(a.renewMonth, 10) : 99;
+        const mb = (parseInt(b.renewMonth, 10) >= 1 && parseInt(b.renewMonth, 10) <= 12) ? parseInt(b.renewMonth, 10) : 99;
+        return ma - mb;
       });
 
       return `
-        <div class="space-y-3.5">
+        <div class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5">
             <div>
               <div class="text-xs text-[#6D7A72] font-medium">${t('feesSubtitle', { n: feeCards.length })}</div>
@@ -2266,29 +1721,29 @@
           </div>
 
           <div class="card-surface p-4 space-y-3.5">
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              <div class="bg-[#F4F6F5] rounded-2xl p-3">
-                <div class="text-xs text-[#5C6860] font-medium">${t('totalFeeCost')}</div>
-                <div class="text-xl font-extrabold text-[#161C18] mt-0.5">$${totalFee.toLocaleString()}</div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-[#F3F5F4] rounded-2xl p-2.5">
+                <div class="text-xs text-[#6D7A72] font-medium">${t('totalFeeCost')}</div>
+                <div class="text-lg font-extrabold text-[#161C18] mt-0.5">$${totalFees.toLocaleString()}</div>
               </div>
-              <div class="bg-[#E3F1E8] rounded-2xl p-3">
+              <div class="bg-[#E3F1E8] rounded-2xl p-2.5">
                 <div class="text-xs text-[#1B633F] font-medium">${t('claimedBenefits')}</div>
-                <div class="text-xl font-extrabold text-[#1B633F] mt-0.5">$${totalUsed.toLocaleString()}</div>
+                <div class="text-lg font-extrabold text-[#1B633F] mt-0.5">$${totalRedeemed.toLocaleString()}</div>
               </div>
-              <div class="col-span-2 sm:col-span-1 bg-[#F7FAF8] rounded-2xl p-3 flex sm:flex-col justify-between items-center sm:items-start">
-                <div class="text-xs text-[#5C6860] font-medium">${t('netGainTitle')}</div>
-                <div class="text-base font-extrabold ${net >= 0 ? 'text-[#1B633F]' : 'text-[#855B10]'}">
+              <div class="${net >= 0 ? 'bg-[#E3F1E8]' : 'bg-amber-50'} rounded-2xl p-2.5">
+                <div class="text-xs ${net >= 0 ? 'text-[#1B633F]' : 'text-amber-700'} font-medium">${t('netGainTitle')}</div>
+                <div class="text-sm sm:text-base font-extrabold ${net >= 0 ? 'text-[#1B633F]' : 'text-amber-700'} mt-1">
                   ${net >= 0 ? t('netProfit', { v: net.toLocaleString() }) : t('netRemaining', { v: Math.abs(net).toLocaleString() })}
                 </div>
               </div>
             </div>
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-medium text-[#47544C]">${t('overallRoi')}</span>
-                <span class="font-bold text-[#1B633F]">${roiPct}%</span>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-[#525D56]">${t('overallRoi')}</span>
+                <span class="text-[#1B633F]">${roiPct}%</span>
               </div>
-              <div class="w-full h-2.5 bg-[#E4ECE6] rounded-full overflow-hidden">
-                <div class="h-full bg-[#1B633F] rounded-full transition-all duration-300" style="width: ${Math.min(100, roiPct)}%"></div>
+              <div class="w-full h-2.5 bg-[#E7EFEA] rounded-full overflow-hidden">
+                <div class="h-full bg-[#1B633F] rounded-full transition-all duration-300" style="width:${Math.min(100, roiPct)}%"></div>
               </div>
             </div>
           </div>
@@ -2302,14 +1757,17 @@
               ${sortedFeeCards.map(c => {
                 const cardUsed = state.benefits.filter(b => b.cardId === c.id && isBenefitActiveInPeriod(b)).reduce((s, b) => s + getBenefitUsed(b), 0);
                 const pct = c.fee > 0 ? Math.round((cardUsed / c.fee) * 100) : 100;
-                const renewNum = typeof c.renewMonth === 'number' ? c.renewMonth : parseInt(c.renewMonth, 10);
+                const renewNum = parseInt(c.renewMonth, 10);
                 const isKnown = renewNum >= 1 && renewNum <= 12;
                 return `
                   <div onclick="openEditCardModal('${c.id}')" class="card-surface p-3.5 active:bg-[#F7FAF8] cursor-pointer space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
-                        ${renderOwnerPill(c.owner)}
-                        <span class="text-sm font-bold text-[#161C18] truncate">${c.name}</span>
+                    <div class="flex items-center justify-between gap-2.5">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        ${renderCardThumb(c, 48, 31, true)}
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold text-[#161C18] truncate">${c.name}</div>
+                          <div class="mt-0.5">${renderOwnerPill(c.owner)}</div>
+                        </div>
                       </div>
                       <span class="text-base font-extrabold text-[#161C18] shrink-0">$${c.fee}</span>
                     </div>
@@ -2320,7 +1778,7 @@
                       <span class="text-[#47544C]">${t('recoveredLabel')} <strong class="${cardUsed >= c.fee ? 'text-[#1B633F]' : 'text-[#161C18]'}">$${cardUsed}</strong> (${pct}%)</span>
                     </div>
                     <div class="w-full h-2 bg-[#ECF1EE] rounded-full overflow-hidden">
-                      <div class="h-full ${cardUsed >= c.fee ? 'bg-[#1B633F]' : 'bg-[#73AD8E]'} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
+                      <div class="h-full ${cardUsed >= c.fee ? 'bg-[#1B633F]' : 'bg-[#73AD8E]'} rounded-full" style="width:${Math.min(100, pct)}%"></div>
                     </div>
                   </div>
                 `;
@@ -2332,14 +1790,14 @@
     }
 
     // =========================================================================
-    // 11. Tab 3: Benefits / 福利
+    // 12. Tab 3: Benefits (42x27px Mini Card Thumbnails)
     // =========================================================================
     function renderBenefitsTab() {
       const cardMap = Object.fromEntries(state.cards.map(c => [c.id, c]));
       const filtered = state.benefits.filter(b => {
         const card = cardMap[b.cardId];
         if (!card || !isBenefitActiveInPeriod(b)) return false;
-        if (state.ownerFilter !== 'all' && card.owner !== state.ownerFilter) return false;
+        if (state.ownerFilter !== 'all' && normalizeOwner(card.owner) !== state.ownerFilter) return false;
         if (state.benefitCycleFilter !== 'all' && b.cycle !== state.benefitCycleFilter) return false;
         if (state.hideCompleted && getBenefitUsed(b) >= b.amount) return false;
         return true;
@@ -2377,11 +1835,12 @@
                     </button>
 
                     <div class="flex-1 min-w-0">
-                      <div class="flex items-center gap-1.5 flex-wrap">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        ${renderCardThumb(card, 42, 27, true)}
                         ${renderOwnerPill(card.owner)}
                         <span class="text-xs font-semibold text-[#5C6860] truncate">${card.name.replace('Chase ', '').replace('Amex ', '')}</span>
                       </div>
-                      <div class="text-sm font-bold mt-1 leading-snug ${isDone ? 'line-through text-[#8F9C94]' : 'text-[#161C18]'}">
+                      <div class="text-sm font-bold mt-1.5 leading-snug ${isDone ? 'line-through text-[#8F9C94]' : 'text-[#161C18]'}">
                         ${L(b.title)}
                       </div>
                       ${b.tip ? `<p class="text-xs text-[#6F7C74] mt-1 leading-relaxed">${L(b.tip)}</p>` : ''}
@@ -2449,8 +1908,38 @@
       `;
     }
 
+    function setCurrentPeriod(p) {
+      state.currentPeriod = p;
+      saveState(false);
+      renderApp();
+    }
+
+    function setBenefitCycleFilter(c) {
+      state.benefitCycleFilter = c;
+      renderApp();
+    }
+
+    function toggleHideCompleted() {
+      state.hideCompleted = !state.hideCompleted;
+      renderApp();
+    }
+
+    function toggleBenefit(id) {
+      const b = state.benefits.find(x => x.id === id);
+      if (!b) return;
+      const used = getBenefitUsed(b);
+      if (used >= b.amount) {
+        setBenefitUsed(b, 0);
+        showToast(t('toastUnchecked'));
+      } else {
+        setBenefitUsed(b, b.amount);
+        showToast(t('toastChecked', { v: b.amount }));
+      }
+      renderApp();
+    }
+
     // =========================================================================
-    // 12. Tab 4: Best Card / 刷哪张
+    // 13. Tab 4: Best Card (52x34px Mini Card Thumbnails)
     // =========================================================================
     function renderRecommendTab() {
       const cardMap = Object.fromEntries(state.cards.map(c => [c.id, c]));
@@ -2486,10 +1975,13 @@
                 return `
                   <div class="card-surface p-4 flex flex-col justify-between gap-2.5 ${idx === 0 ? 'ring-2 ring-[#1B633F]/30' : ''}">
                     <div class="space-y-2">
-                      <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${rankBg}">${idx + 1}</span>
-                        ${renderOwnerPill(card.owner)}
-                        <span class="text-sm font-bold text-[#161C18] truncate">${card.name}</span>
+                        ${renderCardThumb(card, 52, 34, true)}
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-bold text-[#161C18] truncate">${card.name}</div>
+                          <div class="mt-0.5">${renderOwnerPill(card.owner)}</div>
+                        </div>
                       </div>
                       <div class="flex flex-wrap items-center gap-2">
                         <span class="inline-block px-2.5 py-1 rounded-xl bg-[#E3F1E8] text-[#1B633F] text-xs font-bold">✨ ${L(r.rate)}</span>
@@ -2506,37 +1998,92 @@
       `;
     }
 
+    function setScenario(id) {
+      state.activeScenario = id;
+      renderApp();
+    }
+
     // =========================================================================
-    // 13. Card CRUD, Partial Redemption, Local Backup/Restore & ICS Export
+    // 14. Card Edit / Add Modal + Visual Card Art Picker
     // =========================================================================
+    function populateCardModalLabels() {
+      document.getElementById('lblCardName').textContent = t('lblCardName');
+      document.getElementById('lblCardOwner').textContent = t('lblCardOwner');
+      document.getElementById('lblCardBank').textContent = t('lblCardBank');
+      document.getElementById('lblCardLast4').textContent = t('lblCardLast4');
+      document.getElementById('editCardLast4').placeholder = t('phLast4');
+      document.getElementById('lblCardFee').textContent = t('lblCardFee');
+      document.getElementById('lblCardRenew').textContent = t('lblCardRenew');
+      document.getElementById('lblCardMult').textContent = t('lblCardMult');
+      document.getElementById('editCardMultipliers').placeholder = t('phMult');
+      document.getElementById('lblCardNote').textContent = t('lblCardNote');
+      document.getElementById('editCardNote').placeholder = t('phNote');
+      document.getElementById('lblCardArt').textContent = t('lblCardArt');
+      document.getElementById('deleteCardBtn').textContent = t('btnDeleteCard');
+      document.getElementById('cancelCardBtn').textContent = t('btnCancel');
+      document.getElementById('saveCardBtn').textContent = t('btnSave');
+
+      const ownerSel = document.getElementById('editCardOwner');
+      ownerSel.innerHTML = `<option value="me">${t('optOwnerMe')}</option><option value="spouse">${t('optOwnerSpouse')}</option>`;
+
+      const renewSel = document.getElementById('editCardRenew');
+      const months = I18N[getLang()].months;
+      renewSel.innerHTML = `<option value="0">${t('mPending')}</option>` +
+        months.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+    }
+
+    function renderCardArtPicker(selectedArt) {
+      const grid = document.getElementById('cardArtPickerGrid');
+      if (!grid) return;
+      const curOwner = document.getElementById('editCardOwner').value || 'me';
+      grid.innerHTML = CARD_ART_KEYS.map(key => `
+        <button type="button" onclick="selectCardArt('${key}')" class="art-picker-btn ${selectedArt === key ? 'active' : ''}">
+          ${renderCardThumb({ art: key, owner: curOwner }, 44, 28, false)}
+          <span class="text-[10px] font-semibold text-[#47544C]">${CARD_ART_CONFIGS[key].label}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCardArt(key) {
+      document.getElementById('editCardArt').value = key;
+      renderCardArtPicker(key);
+    }
+
     function openEditCardModal(cardId) {
       const card = state.cards.find(c => c.id === cardId);
       if (!card) return;
+      populateCardModalLabels();
+      const artKey = getCardArt(card);
       document.getElementById('cardModalTitle').textContent = t('modalEditCard');
       document.getElementById('editCardId').value = card.id;
       document.getElementById('editCardName').value = card.name;
-      document.getElementById('editCardOwner').value = card.owner;
+      document.getElementById('editCardOwner').value = normalizeOwner(card.owner);
       document.getElementById('editCardBank').value = card.bank;
       document.getElementById('editCardLast4').value = card.last4 || '';
       document.getElementById('editCardFee').value = card.fee;
-      document.getElementById('editCardRenew').value = String(typeof card.renewMonth === 'number' ? card.renewMonth : 0);
+      document.getElementById('editCardRenew').value = String(parseInt(card.renewMonth, 10) || 0);
       document.getElementById('editCardMultipliers').value = (card.multipliers || []).map(L).join(', ');
       document.getElementById('editCardNote').value = L(card.note);
+      document.getElementById('editCardArt').value = artKey;
+      renderCardArtPicker(artKey);
       document.getElementById('deleteCardBtn').classList.remove('hidden');
       openModal('cardModal');
     }
 
     function openAddCardModal() {
+      populateCardModalLabels();
       document.getElementById('cardModalTitle').textContent = t('modalAddCard');
       document.getElementById('editCardId').value = '';
       document.getElementById('editCardName').value = '';
-      document.getElementById('editCardOwner').value = state.ownerFilter === 'wife' ? 'wife' : 'me';
+      document.getElementById('editCardOwner').value = state.ownerFilter === 'spouse' ? 'spouse' : 'me';
       document.getElementById('editCardBank').value = 'Chase';
       document.getElementById('editCardLast4').value = '';
       document.getElementById('editCardFee').value = 0;
       document.getElementById('editCardRenew').value = '0';
       document.getElementById('editCardMultipliers').value = getLang() === 'zh' ? '其他 1x' : 'Other 1x';
       document.getElementById('editCardNote').value = '';
+      document.getElementById('editCardArt').value = 'csr';
+      renderCardArtPicker('csr');
       document.getElementById('deleteCardBtn').classList.add('hidden');
       openModal('cardModal');
     }
@@ -2545,20 +2092,21 @@
       const id = document.getElementById('editCardId').value;
       const name = document.getElementById('editCardName').value.trim();
       if (!name) { showToast(t('toastEnterName')); return; }
-      const owner = document.getElementById('editCardOwner').value;
+      const owner = normalizeOwner(document.getElementById('editCardOwner').value);
       const bank = document.getElementById('editCardBank').value;
       const last4 = document.getElementById('editCardLast4').value.trim();
       const fee = Math.max(0, Number(document.getElementById('editCardFee').value || 0));
-      const renewMonth = Number(document.getElementById('editCardRenew').value);
+      const renewMonth = parseInt(document.getElementById('editCardRenew').value, 10) || 0;
       const multipliers = document.getElementById('editCardMultipliers').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
       const note = document.getElementById('editCardNote').value.trim();
+      const art = document.getElementById('editCardArt').value || getCardArt({ name, bank });
 
       if (id) {
         const card = state.cards.find(c => c.id === id);
-        if (card) Object.assign(card, { name, owner, bank, last4, fee, renewMonth, multipliers, note });
+        if (card) Object.assign(card, { name, owner, bank, last4, fee, renewMonth, multipliers, note, art });
         showToast(t('toastCardUpdated'));
       } else {
-        state.cards.push({ id: 'card-' + Date.now(), name, owner, bank, last4, fee, renewMonth, multipliers, note });
+        state.cards.push({ id: 'card-' + Date.now(), name, owner, bank, last4, fee, renewMonth, multipliers, note, art });
         showToast(t('toastCardAdded'));
       }
       saveState(true);
@@ -2570,201 +2118,400 @@
       const id = document.getElementById('editCardId').value;
       if (!id) return;
       state.cards = state.cards.filter(c => c.id !== id);
-      state.benefits = state.benefits.filter(b => b.cardId !== id);
       saveState(true);
       closeModal('cardModal');
       renderApp();
       showToast(t('toastCardDeleted'));
     }
 
-    function toggleBenefit(id) {
-      const b = state.benefits.find(x => x.id === id);
-      if (!b) return;
-      const used = getBenefitUsed(b);
-      if (used >= b.amount) {
-        setBenefitUsed(b, 0);
-        showToast(t('toastUnchecked'));
-      } else {
-        setBenefitUsed(b, b.amount);
-        showToast(t('toastChecked', { v: b.amount }));
-      }
-      saveState(true);
-      renderApp();
-    }
-
-    function openPartialModal(id) {
-      const b = state.benefits.find(x => x.id === id);
+    // =========================================================================
+    // 15. Partial Benefit Modal
+    // =========================================================================
+    function openPartialModal(benefitId) {
+      const b = state.benefits.find(x => x.id === benefitId);
       if (!b) return;
       const card = state.cards.find(c => c.id === b.cardId);
+      currentPartialBenefitId = benefitId;
       const used = getBenefitUsed(b);
-      activePartialBenefitId = id;
 
-      const labelEl = document.getElementById('partialCardLabel');
-      labelEl.textContent = card ? `${card.owner === 'me' ? t('pillMe') : t('pillWife')} · ${card.name}` : '';
-      labelEl.className = card && card.owner === 'wife'
-        ? 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-lg mb-1 bg-[#F6E5C3] text-[#855B10]'
-        : 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-lg mb-1 bg-[#D5EDE0] text-[#165B38]';
+      const badge = document.getElementById('partialCardLabel');
+      badge.textContent = card ? card.name : '';
+      badge.className = 'inline-block text-xs font-semibold px-2.5 py-0.5 rounded-lg mb-1 ' +
+        (card && normalizeOwner(card.owner) === 'spouse' ? 'bg-[#F6E5C3] text-[#855B10]' : 'bg-[#D5EDE0] text-[#165B38]');
 
       document.getElementById('partialTitle').textContent = L(b.title);
-      document.getElementById('partialTip').textContent = L(b.tip);
-      document.getElementById('partialMaxText').textContent = b.amount;
+      document.getElementById('partialTip').textContent = L(b.tip) || '';
+      document.getElementById('lblPartialUsed').textContent = t('lblPartialUsed');
       document.getElementById('partialValText').textContent = used;
-
-      const slider = document.getElementById('partialSlider');
-      const input = document.getElementById('partialInput');
-      slider.max = b.amount; slider.value = used;
-      input.max = b.amount; input.value = used;
+      document.getElementById('partialMaxText').textContent = b.amount;
+      document.getElementById('partialSlider').max = b.amount;
+      document.getElementById('partialSlider').value = used;
+      document.getElementById('partialInput').max = b.amount;
+      document.getElementById('partialInput').value = used;
+      document.getElementById('btnPartialFull').textContent = t('btnFull');
+      document.getElementById('btnPartialZero').textContent = t('btnZero');
+      document.getElementById('btnPartialCancel').textContent = t('btnCancel');
+      document.getElementById('btnPartialSave').textContent = t('btnConfirmSave');
       openModal('partialModal');
     }
 
-    function syncPartialFromSlider(val) {
-      document.getElementById('partialValText').textContent = val;
-      document.getElementById('partialInput').value = val;
+    function syncPartialFromSlider(v) {
+      document.getElementById('partialValText').textContent = v;
+      document.getElementById('partialInput').value = v;
     }
 
-    function syncPartialFromInput(val) {
+    function syncPartialFromInput(v) {
       const max = Number(document.getElementById('partialSlider').max);
-      const clamped = Math.max(0, Math.min(max, Number(val) || 0));
+      const clamped = Math.max(0, Math.min(max, Number(v) || 0));
       document.getElementById('partialValText').textContent = clamped;
       document.getElementById('partialSlider').value = clamped;
     }
 
     function setPartialFull() {
-      const max = Number(document.getElementById('partialSlider').max);
-      document.getElementById('partialInput').value = max;
-      syncPartialFromInput(max);
+      const max = document.getElementById('partialSlider').max;
+      syncPartialFromSlider(max);
+      document.getElementById('partialSlider').value = max;
     }
 
     function setPartialZero() {
-      document.getElementById('partialInput').value = 0;
-      syncPartialFromInput(0);
+      syncPartialFromSlider(0);
+      document.getElementById('partialSlider').value = 0;
     }
 
     function savePartialBenefit() {
-      const b = state.benefits.find(x => x.id === activePartialBenefitId);
-      if (b) {
-        const val = Math.max(0, Math.min(b.amount, Number(document.getElementById('partialInput').value || 0)));
-        setBenefitUsed(b, val);
-        saveState(true);
-        renderApp();
-        showToast(t('toastPartialSaved', { v: val, max: b.amount }));
-      }
+      const b = state.benefits.find(x => x.id === currentPartialBenefitId);
+      if (!b) return;
+      const val = Number(document.getElementById('partialInput').value || 0);
+      setBenefitUsed(b, val);
       closeModal('partialModal');
+      renderApp();
+      showToast(t('toastPartialSaved', { v: Math.min(b.amount, Math.max(0, val)), max: b.amount }));
     }
 
+    // =========================================================================
+    // 16. Settings Modal, Cloud Sync (GitHub Secret Gist), Backup & ICS
+    // =========================================================================
     function openSettingsModal() {
-      resetConfirmPending = false;
-      document.getElementById('backupJsonBox').value = '';
-      applyLanguageChrome();
+      resetConfirmStep = false;
+      refreshSettingsUI();
       openModal('settingsModal');
     }
 
-    function formatNowStamp() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    function refreshSettingsUI() {
+      document.getElementById('settingsModalTitle').textContent = t('settingsTitle');
+      document.getElementById('lblCloudSyncTitle').textContent = t('lblCloudSyncTitle');
+      document.getElementById('syncTabBtn-create').textContent = t('syncTabCreate');
+      document.getElementById('syncTabBtn-join').textContent = t('syncTabJoin');
+      document.getElementById('lblSyncCreateHint').textContent = t('lblSyncCreateHint');
+      document.getElementById('syncCreateTokenInput').placeholder = t('phSyncToken');
+      document.getElementById('btnCreateSecretGist').textContent = t('btnCreateSecretGist');
+      document.getElementById('lblSyncJoinHint').textContent = t('lblSyncJoinHint');
+      document.getElementById('syncPairingCodeInput').placeholder = t('phPairingCode');
+      document.getElementById('syncManualTokenInput').placeholder = t('phManualToken');
+      document.getElementById('syncManualGistInput').placeholder = t('phManualGist');
+      document.getElementById('btnJoinSync').textContent = t('btnJoinSync');
+      document.getElementById('lblSyncGistId').textContent = t('lblSyncGistId');
+      document.getElementById('lblSyncLastTime').textContent = t('lblSyncLastTime');
+      document.getElementById('btnCopyPairingCode').textContent = t('btnCopyPairingCode');
+      document.getElementById('btnSyncPull').textContent = t('btnSyncPull');
+      document.getElementById('btnSyncPush').textContent = t('btnSyncPush');
+      document.getElementById('btnSyncDisconnect').textContent = t('btnSyncDisconnect');
+
+      const isConnected = Boolean(cloudSync.token && cloudSync.gistId);
+      const badge = document.getElementById('cloudSyncBadge');
+      badge.textContent = isConnected ? t('syncBadgeOn') : t('syncBadgeOff');
+      badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full ' + (isConnected ? 'bg-[#1B633F] text-white' : 'bg-white text-[#6D7A72]');
+
+      document.getElementById('cloudSyncSetupView').classList.toggle('hidden', isConnected);
+      document.getElementById('cloudSyncConnectedView').classList.toggle('hidden', !isConnected);
+      if (isConnected) {
+        document.getElementById('valSyncGistId').textContent = cloudSync.gistId.slice(0, 10) + '…';
+        document.getElementById('valSyncLastTime').textContent = cloudSync.lastSyncedAt ? new Date(cloudSync.lastSyncedAt).toLocaleTimeString() : t('syncNever');
+      } else {
+        switchSyncSetupTab('create');
+      }
+
+      // Language
+      document.getElementById('lblLangSection').textContent = t('lblLangSection');
+      document.getElementById('detectedLangBadge').textContent = t('detectedLang', { code: navigator.language || 'zh-CN' });
+      document.getElementById('langBtn-auto').textContent = t('langAuto');
+      ['auto', 'zh', 'en'].forEach(m => {
+        const b = document.getElementById('langBtn-' + m);
+        b.className = 'touch-target rounded-lg transition ' + (state.langMode === m ? 'bg-white text-[#161C18] font-bold shadow-sm' : 'text-[#525D56]');
+      });
+
+      // Security
+      document.getElementById('lblSecuritySection').textContent = t('lblSecuritySection');
+      const secBadge = document.getElementById('securityStatusBadge');
+      secBadge.textContent = security.enabled ? t('statusOn') : t('statusOff');
+      secBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full ' + (security.enabled ? 'bg-[#D5EDE0] text-[#165B38]' : 'bg-slate-200 text-slate-600');
+      document.getElementById('togglePinBtn').textContent = security.enabled ? t('btnDisablePin') : t('btnEnablePin');
+      document.getElementById('changePinBtn').textContent = t('btnChangePin');
+      document.getElementById('changePinBtn').disabled = !security.enabled;
+      document.getElementById('changePinBtn').style.opacity = security.enabled ? '1' : '0.45';
+      document.getElementById('lblTouchIdTitle').textContent = t('lblTouchIdTitle');
+      document.getElementById('touchIdStatusText').textContent = security.touchIdEnabled ? t('touchIdBound') : t('touchIdUnbound');
+      document.getElementById('bindTouchIdBtn').textContent = security.touchIdEnabled ? t('btnRebind') : t('btnBind');
+      document.getElementById('lblAutoLock').textContent = t('lblAutoLock');
+      const autoSel = document.getElementById('autoLockSelect');
+      autoSel.innerHTML = `
+        <option value="0">${t('optLock0')}</option>
+        <option value="60">${t('optLock60')}</option>
+        <option value="300">${t('optLock300')}</option>
+        <option value="-1">${t('optLockManual')}</option>
+      `;
+      autoSel.value = String(security.autoLockDelay);
+
+      // Backup
+      document.getElementById('lblSyncSection').textContent = t('lblSyncSection');
+      document.getElementById('lastBackupText').textContent = state.lastBackupAt
+        ? t('lastBackupAt', { t: new Date(state.lastBackupAt).toLocaleDateString() })
+        : t('lastBackupNever');
+      document.getElementById('btnExportFile').textContent = t('btnExportFile');
+      document.getElementById('btnExportJson').textContent = t('btnExportJson');
+      document.getElementById('btnImportFile').textContent = t('btnImportFile');
+      document.getElementById('btnExportIcs').textContent = t('btnExportIcs');
+      document.getElementById('lblImportJson').textContent = t('lblImportJson');
+      document.getElementById('backupJsonBox').placeholder = t('phJson');
+      document.getElementById('resetDataBtn').textContent = resetConfirmStep ? t('btnResetConfirm') : t('btnResetData');
+      document.getElementById('btnImportJson').textContent = t('btnImportJson');
     }
 
+    function switchSyncSetupTab(tab) {
+      document.getElementById('syncTabPanel-create').classList.toggle('hidden', tab !== 'create');
+      document.getElementById('syncTabPanel-join').classList.toggle('hidden', tab !== 'join');
+      document.getElementById('syncTabBtn-create').className = 'touch-target rounded-lg transition px-2 ' + (tab === 'create' ? 'bg-white text-[#161C18] font-bold shadow-sm' : 'text-[#525D56]');
+      document.getElementById('syncTabBtn-join').className = 'touch-target rounded-lg transition px-2 ' + (tab === 'join' ? 'bg-white text-[#161C18] font-bold shadow-sm' : 'text-[#525D56]');
+    }
+
+    function setLanguageMode(mode) {
+      state.langMode = mode;
+      saveState(false);
+      renderApp();
+      refreshSettingsUI();
+      showToast(t('toastLangChanged'));
+    }
+
+    // Cloud Sync (GitHub Secret Gist)
+    async function createSecretGistAndConnect() {
+      const token = document.getElementById('syncCreateTokenInput').value.trim();
+      if (!token) { showToast(t('toastSyncEnterToken')); return; }
+      cloudSync.status = 'syncing';
+      updateCloudSyncTopUI();
+      try {
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            description: 'Card Tracker Private Cloud Sync',
+            public: false,
+            files: { 'cc-tracker-sync.json': { content: JSON.stringify(buildBackupPayload()) } }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        cloudSync.token = token;
+        cloudSync.gistId = data.id;
+        cloudSync.lastSyncedAt = Date.now();
+        cloudSync.status = 'synced';
+        saveCloudSyncConfig();
+        updateCloudSyncTopUI();
+        refreshSettingsUI();
+        showToast(t('toastSyncCreated'));
+      } catch (e) {
+        cloudSync.status = 'error';
+        updateCloudSyncTopUI();
+        showToast(t('toastSyncCreateErr'));
+      }
+    }
+
+    async function joinExistingGistSync() {
+      const code = document.getElementById('syncPairingCodeInput').value.trim();
+      let token = document.getElementById('syncManualTokenInput').value.trim();
+      let gistId = document.getElementById('syncManualGistInput').value.trim();
+      if (code) {
+        try {
+          const decoded = JSON.parse(atob(code));
+          token = decoded.t || '';
+          gistId = decoded.g || '';
+        } catch (e) {
+          showToast(t('toastSyncJoinInvalid'));
+          return;
+        }
+      }
+      if (!token || !gistId) { showToast(t('toastSyncJoinEmpty')); return; }
+      cloudSync.token = token;
+      cloudSync.gistId = gistId;
+      saveCloudSyncConfig();
+      const ok = await pullFromCloudGist(false);
+      if (ok) {
+        refreshSettingsUI();
+        showToast(t('toastSyncJoined'));
+      }
+    }
+
+    async function pushToCloudGist(silent = false) {
+      if (!cloudSync.token || !cloudSync.gistId) return false;
+      cloudSync.status = 'syncing';
+      updateCloudSyncTopUI();
+      try {
+        const res = await fetch('https://api.github.com/gists/' + cloudSync.gistId, {
+          method: 'PATCH',
+          headers: { 'Authorization': 'token ' + cloudSync.token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: { 'cc-tracker-sync.json': { content: JSON.stringify(buildBackupPayload()) } }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        cloudSync.lastSyncedAt = Date.now();
+        cloudSync.status = 'synced';
+        saveCloudSyncConfig();
+        updateCloudSyncTopUI();
+        if (!silent) showToast(t('toastSyncPushed'));
+        return true;
+      } catch (e) {
+        cloudSync.status = 'error';
+        updateCloudSyncTopUI();
+        if (!silent) showToast(t('toastSyncErr'));
+        return false;
+      }
+    }
+
+    async function pullFromCloudGist(silent = false) {
+      if (!cloudSync.token || !cloudSync.gistId) return false;
+      cloudSync.status = 'syncing';
+      updateCloudSyncTopUI();
+      try {
+        const res = await fetch('https://api.github.com/gists/' + cloudSync.gistId, {
+          headers: { 'Authorization': 'token ' + cloudSync.token }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const file = data.files && data.files['cc-tracker-sync.json'];
+        if (file && file.content) {
+          const remote = JSON.parse(file.content);
+          if (remote && Array.isArray(remote.cards)) {
+            state.cards = remote.cards.map(c => Object.assign({}, c, { owner: normalizeOwner(c.owner), art: getCardArt(c) }));
+            if (remote.progress) state.progress = remote.progress;
+            if (remote.currentPeriod) state.currentPeriod = remote.currentPeriod;
+            saveState(false);
+            renderApp();
+          }
+        }
+        cloudSync.lastSyncedAt = Date.now();
+        cloudSync.status = 'synced';
+        saveCloudSyncConfig();
+        updateCloudSyncTopUI();
+        if (!silent) showToast(t('toastSyncPulled'));
+        return true;
+      } catch (e) {
+        cloudSync.status = 'error';
+        updateCloudSyncTopUI();
+        if (!silent) showToast(t('toastSyncErr'));
+        return false;
+      }
+    }
+
+    function manualCloudPull() { pullFromCloudGist(false); }
+    function manualCloudPush() { pushToCloudGist(false); }
+
+    function disconnectCloudSync() {
+      cloudSync = { token: '', gistId: '', lastSyncedAt: null, status: 'idle' };
+      saveCloudSyncConfig();
+      updateCloudSyncTopUI();
+      refreshSettingsUI();
+      showToast(t('toastSyncDisconnected'));
+    }
+
+    function copyPairingCode() {
+      const code = btoa(JSON.stringify({ t: cloudSync.token, g: cloudSync.gistId }));
+      copyTextToClipboard(code, t('toastPairingCopied'), t('toastPairingManual'));
+    }
+
+    // Backup & Restore
     function buildBackupPayload() {
-      // Never include GitHub Token or PIN hashes in exported backups
       return {
         schemaVersion: 2,
-        app: 'CardTracker',
-        exportedAt: formatNowStamp(),
-        updatedAt: state.updatedAt || Date.now(),
+        exportedAt: new Date().toISOString(),
+        currentPeriod: state.currentPeriod,
         cards: state.cards,
-        benefits: state.benefits,
-        progress: state.progress,
-        settings: {
-          fontSizeMode: state.fontSizeMode,
-          langMode: state.langMode,
-          currentPeriod: state.currentPeriod
-        }
+        progress: state.progress
       };
     }
 
     async function exportBackupFile() {
       const payload = buildBackupPayload();
       const jsonStr = JSON.stringify(payload, null, 2);
-      const fileName = `cc-tracker-backup-${payload.exportedAt.split(' ')[0]}.json`;
-
-      state.lastBackupAt = payload.exportedAt;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const filename = `cc-tracker-backup-${dateStr}.json`;
+      state.lastBackupAt = Date.now();
       saveState(false);
-      applyLanguageChrome();
+      refreshSettingsUI();
 
       try {
-        const file = new File([jsonStr], fileName, { type: 'application/json' });
+        const file = new File([jsonStr], filename, { type: 'application/json' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: t('appTitle') });
+          await navigator.share({ files: [file], title: filename });
           showToast(t('toastFileExported'));
           return;
         }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
+      } catch (e) {}
 
-      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = fileName;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast(t('toastFileExported'));
     }
 
     function exportBackupJSON() {
-      const payload = buildBackupPayload();
-      state.lastBackupAt = payload.exportedAt;
+      const jsonStr = JSON.stringify(buildBackupPayload());
+      document.getElementById('backupJsonBox').value = jsonStr;
+      state.lastBackupAt = Date.now();
       saveState(false);
-      applyLanguageChrome();
-
-      const jsonStr = JSON.stringify(payload);
-      const box = document.getElementById('backupJsonBox');
-      box.value = jsonStr;
-      if (copyTextSafe(jsonStr)) showToast(t('toastJsonCopied'));
-      else showToast(t('toastJsonManual'));
+      refreshSettingsUI();
+      copyTextToClipboard(jsonStr, t('toastJsonCopied'), t('toastJsonManual'));
     }
 
     function triggerImportFile() {
-      const input = document.getElementById('importFileInput');
-      input.value = ''; input.click();
+      document.getElementById('importFileInput').click();
     }
 
-    function handleImportFile(event) {
-      const file = event.target.files && event.target.files[0];
+    function handleImportFile(evt) {
+      const file = evt.target.files && evt.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => parseAndPreviewImport(e.target.result);
+      reader.onload = () => {
+        document.getElementById('backupJsonBox').value = reader.result || '';
+        previewImportFromText();
+        evt.target.value = '';
+      };
       reader.readAsText(file);
     }
 
     function previewImportFromText() {
       const raw = document.getElementById('backupJsonBox').value.trim();
       if (!raw) { showToast(t('toastJsonEmpty')); return; }
-      parseAndPreviewImport(raw);
-    }
-
-    function parseAndPreviewImport(rawStr) {
       try {
-        const parsed = JSON.parse(rawStr);
-        if (!parsed || !Array.isArray(parsed.cards)) throw new Error('invalid');
-        const progObj = parsed.progress || parsed.usageMap || {};
-        let recordCount = 0;
-        Object.values(progObj).forEach(bucket => {
-          if (bucket && typeof bucket === 'object') {
-            recordCount += Object.values(bucket).filter(v => Number(v) > 0).length;
-          }
-        });
-        pendingImportData = {
-          cards: parsed.cards,
-          benefits: Array.isArray(parsed.benefits) ? parsed.benefits : state.benefits,
-          progress: progObj,
-          settings: parsed.settings || {},
-          exportedAt: parsed.exportedAt || formatNowStamp()
-        };
-        document.getElementById('previewTimeVal').textContent = pendingImportData.exportedAt;
-        document.getElementById('previewCardsVal').textContent = t('cardsCount', { n: pendingImportData.cards.length });
-        document.getElementById('previewRecordsVal').textContent = t('previewRecordsUnit', { n: recordCount });
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.cards) || parsed.cards.length === 0) throw new Error('Invalid');
+        pendingImportPayload = parsed;
+        const recCount = parsed.progress ? Object.keys(parsed.progress).length : 0;
+        document.getElementById('importPreviewTitle').textContent = t('importPreviewTitle');
+        document.getElementById('lblPreviewTime').textContent = t('lblPreviewTime');
+        document.getElementById('previewTimeVal').textContent = parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleString() : '-';
+        document.getElementById('lblPreviewCards').textContent = t('lblPreviewCards');
+        document.getElementById('previewCardsVal').textContent = t('cardsCount', { n: parsed.cards.length });
+        document.getElementById('lblPreviewRecords').textContent = t('lblPreviewRecords');
+        document.getElementById('previewRecordsVal').textContent = t('previewRecordsUnit', { n: recCount });
+        document.getElementById('importPreviewNotice').textContent = t('importPreviewNotice');
+        document.getElementById('btnCancelImport').textContent = t('btnCancel');
+        document.getElementById('btnConfirmImport').textContent = t('btnConfirmImport');
         openModal('importPreviewModal');
       } catch (e) {
         showToast(t('toastJsonErr'));
@@ -2772,18 +2519,15 @@
     }
 
     function confirmApplyImport() {
-      if (!pendingImportData) return;
-      state.cards = pendingImportData.cards;
-      state.benefits = pendingImportData.benefits;
-      state.progress = pendingImportData.progress;
-      if (pendingImportData.settings.fontSizeMode) state.fontSizeMode = pendingImportData.settings.fontSizeMode;
-      if (pendingImportData.settings.langMode) state.langMode = pendingImportData.settings.langMode;
-      if (pendingImportData.settings.currentPeriod) state.currentPeriod = pendingImportData.settings.currentPeriod;
-      state.schemaVersion = 2;
-      pendingImportData = null;
-
+      if (!pendingImportPayload) return;
+      state.cards = pendingImportPayload.cards.map(c => Object.assign({}, c, {
+        owner: normalizeOwner(c.owner),
+        art: getCardArt(c)
+      }));
+      state.progress = pendingImportPayload.progress || {};
+      if (pendingImportPayload.currentPeriod) state.currentPeriod = pendingImportPayload.currentPeriod;
       saveState(true);
-      applyLanguageChrome();
+      pendingImportPayload = null;
       closeModal('importPreviewModal');
       closeModal('settingsModal');
       renderApp();
@@ -2791,79 +2535,433 @@
     }
 
     function confirmResetData() {
-      const btn = document.getElementById('resetDataBtn');
-      if (!resetConfirmPending) {
-        resetConfirmPending = true;
-        btn.textContent = t('btnResetConfirm');
+      if (!resetConfirmStep) {
+        resetConfirmStep = true;
+        refreshSettingsUI();
         return;
       }
+      resetConfirmStep = false;
       state.cards = JSON.parse(JSON.stringify(INITIAL_CARDS));
       state.benefits = JSON.parse(JSON.stringify(INITIAL_BENEFITS));
       state.progress = {};
       saveState(true);
-      applyLanguageChrome();
       closeModal('settingsModal');
       renderApp();
       showToast(t('toastResetOk'));
     }
 
     function downloadICS() {
-      const events = [
-        { uid: 'ccm-monthly@app', summary: t('icsMonthlyTitle'), desc: t('icsMonthlyDesc'), dtstart: '20261228T100000', rrule: 'FREQ=MONTHLY;BYMONTHDAY=28' },
-        { uid: 'ccm-quarterly@app', summary: t('icsQuarterlyTitle'), desc: t('icsQuarterlyDesc'), dtstart: '20261220T100000', rrule: 'FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=20' },
-        { uid: 'ccm-semiannual@app', summary: t('icsSemiTitle'), desc: t('icsSemiDesc'), dtstart: '20261222T100000', rrule: 'FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=22' },
-        { uid: 'ccm-annual@app', summary: t('icsAnnualTitle'), desc: t('icsAnnualDesc'), dtstart: '20261218T100000', rrule: 'FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=18' }
-      ];
-      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Card Tracker//EN', 'CALSCALE:GREGORIAN'];
-      events.forEach(ev => {
-        lines.push('BEGIN:VEVENT', `UID:${ev.uid}`, 'DTSTAMP:20261215T191300Z', `DTSTART:${ev.dtstart}`, `RRULE:${ev.rrule}`, `SUMMARY:${ev.summary}`, `DESCRIPTION:${ev.desc}`, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${ev.summary}`, 'END:VALARM', 'END:VEVENT');
-      });
-      lines.push('END:VCALENDAR');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CardTracker//EN',
+        'BEGIN:VEVENT',
+        'UID:monthly@cardtracker',
+        'DTSTART:20261228T090000',
+        'RRULE:FREQ=MONTHLY;BYMONTHDAY=28',
+        'SUMMARY:' + t('icsMonthlyTitle'),
+        'DESCRIPTION:' + t('icsMonthlyDesc'),
+        'END:VEVENT',
+        'BEGIN:VEVENT',
+        'UID:quarterly@cardtracker',
+        'DTSTART:20261225T090000',
+        'RRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=25',
+        'SUMMARY:' + t('icsQuarterlyTitle'),
+        'DESCRIPTION:' + t('icsQuarterlyDesc'),
+        'END:VEVENT',
+        'BEGIN:VEVENT',
+        'UID:semiannual@cardtracker',
+        'DTSTART:20261220T090000',
+        'RRULE:FREQ=MONTHLY;INTERVAL=6;BYMONTHDAY=20',
+        'SUMMARY:' + t('icsSemiTitle'),
+        'DESCRIPTION:' + t('icsSemiDesc'),
+        'END:VEVENT',
+        'BEGIN:VEVENT',
+        'UID:annual@cardtracker',
+        'DTSTART:20261215T090000',
+        'RRULE:FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=15',
+        'SUMMARY:' + t('icsAnnualTitle'),
+        'DESCRIPTION:' + t('icsAnnualDesc'),
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
 
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = t('icsFilename');
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      a.href = url;
+      a.download = t('icsFilename');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast(t('toastIcsOk'));
     }
 
+    // =========================================================================
+    // 17. Security Lock (SHA-256 4-Digit PIN + Touch ID WebAuthn)
+    // =========================================================================
+    async function sha256Hex(text) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return 'fallback_' + btoa(text);
+      }
+    }
+
+    function openLockScreen(mode) {
+      lockMode = mode;
+      pinBuffer = '';
+      tempFirstPin = '';
+      updateLockScreenUI();
+      const el = document.getElementById('lockScreen');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      if (mode === 'unlock' && security.touchIdEnabled) {
+        setTimeout(() => verifyTouchID(), 300);
+      }
+    }
+
+    function closeLockScreen() {
+      const el = document.getElementById('lockScreen');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      pinBuffer = '';
+    }
+
+    function lockAppNow() {
+      if (!security.enabled) return;
+      isUnlocked = false;
+      openLockScreen('unlock');
+    }
+
+    function updateLockScreenUI() {
+      const dots = document.querySelectorAll('#pinDotsContainer .pin-dot');
+      dots.forEach((d, i) => {
+        if (i < pinBuffer.length) {
+          d.style.backgroundColor = '#1B633F';
+          d.style.transform = 'scale(1.12)';
+        } else {
+          d.style.backgroundColor = 'transparent';
+          d.style.transform = 'scale(1)';
+        }
+      });
+
+      const title = document.getElementById('lockTitle');
+      const sub = document.getElementById('lockSubtitle');
+      const touchWrap = document.getElementById('setupTouchIdWrap');
+      const touchBtn = document.getElementById('lockTouchIdActionBtn');
+      const secBtn = document.getElementById('lockSecondaryBtn');
+      const leftBtn = document.getElementById('keypadLeftBtn');
+
+      touchWrap.classList.add('hidden');
+      touchWrap.classList.remove('flex');
+      touchBtn.classList.add('hidden');
+      touchBtn.classList.remove('flex');
+      secBtn.classList.add('hidden');
+      leftBtn.innerHTML = '';
+
+      if (lockMode === 'unlock') {
+        title.textContent = t('lockTitleLocked');
+        sub.textContent = security.touchIdEnabled ? t('lockSubBoth') : t('lockSubPinOnly');
+        if (security.touchIdEnabled) {
+          touchBtn.classList.remove('hidden');
+          touchBtn.classList.add('flex');
+          document.getElementById('lockTouchIdBtnText').textContent = t('btnUseTouchId');
+          leftBtn.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 12a10 10 0 0 1 18-6"/></svg>`;
+        }
+      } else if (lockMode === 'setup1') {
+        title.textContent = t('lockTitleSetup1');
+        sub.textContent = t('lockSubSetup1');
+        touchWrap.classList.remove('hidden');
+        touchWrap.classList.add('flex');
+        document.getElementById('setupTouchIdLabel').textContent = t('setupTouchIdText');
+        secBtn.classList.remove('hidden');
+        secBtn.textContent = t('btnLater');
+      } else if (lockMode === 'setup2') {
+        title.textContent = t('lockTitleSetup2');
+        sub.textContent = t('lockSubSetup2');
+        secBtn.classList.remove('hidden');
+        secBtn.textContent = t('btnReenter');
+      } else if (lockMode === 'change1') {
+        title.textContent = t('lockTitleChange1');
+        sub.textContent = t('lockSubChange1');
+        secBtn.classList.remove('hidden');
+        secBtn.textContent = t('btnCancelChange');
+      } else if (lockMode === 'change2') {
+        title.textContent = t('lockTitleChange2');
+        sub.textContent = t('lockSubChange2');
+        secBtn.classList.remove('hidden');
+        secBtn.textContent = t('btnReenter');
+      }
+    }
+
+    function handlePinDigit(d) {
+      if (pinBuffer.length >= 4) return;
+      document.getElementById('lockFeedback').textContent = '';
+      pinBuffer += d;
+      updateLockScreenUI();
+      if (pinBuffer.length === 4) {
+        setTimeout(() => processPinEntry(), 120);
+      }
+    }
+
+    function handlePinBackspace() {
+      if (!pinBuffer.length) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      updateLockScreenUI();
+    }
+
+    function handleKeypadLeft() {
+      if (lockMode === 'unlock' && security.touchIdEnabled) verifyTouchID();
+    }
+
+    function handleLockSecondaryAction() {
+      if (lockMode === 'setup1' || lockMode === 'change1') {
+        closeLockScreen();
+      } else if (lockMode === 'setup2') {
+        lockMode = 'setup1';
+        pinBuffer = '';
+        tempFirstPin = '';
+        updateLockScreenUI();
+      } else if (lockMode === 'change2') {
+        lockMode = 'change1';
+        pinBuffer = '';
+        tempFirstPin = '';
+        updateLockScreenUI();
+      }
+    }
+
+    async function processPinEntry() {
+      const hash = await sha256Hex(pinBuffer);
+      if (lockMode === 'unlock') {
+        if (hash === security.pinHash) {
+          isUnlocked = true;
+          closeLockScreen();
+          showToast(t('toastUnlockPin'));
+        } else {
+          triggerPinError(t('errWrongPin'));
+        }
+      } else if (lockMode === 'setup1') {
+        tempFirstPin = pinBuffer;
+        pinBuffer = '';
+        lockMode = 'setup2';
+        updateLockScreenUI();
+      } else if (lockMode === 'setup2') {
+        if (pinBuffer === tempFirstPin) {
+          security.enabled = true;
+          security.pinHash = hash;
+          saveSecurity();
+          const wantTouch = document.getElementById('setupTouchIdCheckbox').checked;
+          isUnlocked = true;
+          closeLockScreen();
+          renderApp();
+          refreshSettingsUI();
+          showToast(t('toastPinSetupOk'));
+          if (wantTouch) registerTouchID();
+        } else {
+          triggerPinError(t('errPinMismatch'));
+        }
+      } else if (lockMode === 'change1') {
+        tempFirstPin = pinBuffer;
+        pinBuffer = '';
+        lockMode = 'change2';
+        updateLockScreenUI();
+      } else if (lockMode === 'change2') {
+        if (pinBuffer === tempFirstPin) {
+          security.pinHash = hash;
+          saveSecurity();
+          closeLockScreen();
+          showToast(t('toastPinChanged'));
+        } else {
+          triggerPinError(t('errPinMismatch'));
+        }
+      }
+    }
+
+    function triggerPinError(msg) {
+      document.getElementById('lockFeedback').textContent = msg;
+      const box = document.getElementById('pinDotsContainer');
+      box.classList.add('animate-shake');
+      if (navigator.vibrate) navigator.vibrate(120);
+      setTimeout(() => {
+        box.classList.remove('animate-shake');
+        pinBuffer = '';
+        updateLockScreenUI();
+      }, 360);
+    }
+
+    function togglePinLockFromSettings() {
+      if (security.enabled) {
+        security.enabled = false;
+        security.touchIdEnabled = false;
+        saveSecurity();
+        renderApp();
+        refreshSettingsUI();
+        showToast(t('toastPinDisabled'));
+      } else {
+        closeModal('settingsModal');
+        openLockScreen('setup1');
+      }
+    }
+
+    function startChangePinFlow() {
+      if (!security.enabled) return;
+      closeModal('settingsModal');
+      openLockScreen('change1');
+    }
+
+    function handleTouchIdSettingBtn() {
+      if (!security.enabled) { showToast(t('toastEnablePinFirst')); return; }
+      registerTouchID();
+    }
+
+    function updateAutoLockDelay(v) {
+      security.autoLockDelay = Number(v);
+      saveSecurity();
+      showToast(t('toastAutoLockSaved'));
+    }
+
+    async function registerTouchID() {
+      if (!window.PublicKeyCredential || location.protocol !== 'https:') {
+        showToast(t('touchIdEnvErr'));
+        return;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'Card Tracker' },
+            user: { id: new Uint8Array(16), name: 'user@cardtracker', displayName: 'Card Tracker User' },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000
+          }
+        });
+        if (cred && cred.rawId) {
+          security.touchIdEnabled = true;
+          security.credentialId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+          saveSecurity();
+          refreshSettingsUI();
+          showToast(t('toastTouchIdBound'));
+        }
+      } catch (e) {
+        showToast(t('touchIdEnvErr'));
+      }
+    }
+
+    async function verifyTouchID() {
+      if (!window.PublicKeyCredential || !security.credentialId) {
+        showToast(t('touchIdUnavailable'));
+        return;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const rawId = Uint8Array.from(atob(security.credentialId), c => c.charCodeAt(0));
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{ type: 'public-key', id: rawId }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+        if (assertion) {
+          isUnlocked = true;
+          closeLockScreen();
+          showToast(t('toastUnlockTouchId'));
+        }
+      } catch (e) {
+        document.getElementById('lockFeedback').textContent = t('touchIdCancelled');
+      }
+    }
+
+    // =========================================================================
+    // 18. Utilities (Modals, Toast, Clipboard, Lifecycle)
+    // =========================================================================
     function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
     function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
 
     let toastTimer = null;
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const text = document.getElementById('toastText');
-      if (!toast || !text) return;
-      text.textContent = msg;
-      toast.classList.remove('opacity-0');
+      const box = document.getElementById('toast');
+      const txt = document.getElementById('toastText');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2600);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2400);
     }
 
-    // =========================================================================
-    // 14. Boot Sequence
-    // =========================================================================
-    window.onload = function () {
+    function copyTextToClipboard(text, okMsg, fallbackMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? okMsg : fallbackMsg);
+      } catch (e) {
+        showToast(fallbackMsg);
+      }
+    }
+
+    // Auto-lock & auto-pull when returning to app
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+      } else {
+        if (security.enabled && security.autoLockDelay >= 0 && hiddenAt) {
+          const elapsedSec = (Date.now() - hiddenAt) / 1000;
+          if (elapsedSec >= security.autoLockDelay) {
+            lockAppNow();
+          }
+        }
+        if (cloudSync.token && cloudSync.gistId) {
+          pullFromCloudGist(true);
+        }
+      }
+    });
+
+    window.addEventListener('languagechange', () => {
+      if (state.langMode === 'auto') renderApp();
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
       loadAllData();
-      applyLanguageChrome();
       renderApp();
-      if (security.enabled && security.pinHash) {
-        showLockScreen('unlock', true);
+      if (security.enabled) {
+        isUnlocked = false;
+        openLockScreen('unlock');
       }
-      if (isCloudConnected()) {
-        pullFromCloud(false, false);
+      if (cloudSync.token && cloudSync.gistId) {
+        pullFromCloudGist(true);
       }
-    };
+    });
   </script>
 </body>
 </html>
